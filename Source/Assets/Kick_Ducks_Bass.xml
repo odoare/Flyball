@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Kick Ducks Bass">
+  <PARAM id="b2_on" value="1"/>
+  <PARAM id="b2_type" value="0"/>
+  <PARAM id="b2_freq" value="70"/>
+  <PARAM id="b2_q" value="1.0"/>
+  <PARAM id="b2_dyn" value="1"/>
+  <PARAM id="b2_mode" value="0"/>
+  <PARAM id="b2_thr" value="-36"/>
+  <PARAM id="b2_ratio" value="8"/>
+  <PARAM id="b2_knee" value="6"/>
+  <PARAM id="b2_att" value="0.5"/>
+  <PARAM id="b2_rel" value="120"/>
+  <PARAM id="b2_range" value="12"/>
+  <PARAM id="b2_sc" value="1"/>
+  <PARAM id="b2_rmsw" value="5"/>
+</Parameters>

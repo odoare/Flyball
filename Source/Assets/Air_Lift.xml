@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Air Lift">
+  <PARAM id="b7_on" value="1"/>
+  <PARAM id="b7_type" value="2"/>
+  <PARAM id="b7_freq" value="10000"/>
+  <PARAM id="b7_q" value="0.7071"/>
+  <PARAM id="b7_gain" value="1.0"/>
+  <PARAM id="b7_dyn" value="1"/>
+  <PARAM id="b7_mode" value="2"/>
+  <PARAM id="b7_thr" value="-48"/>
+  <PARAM id="b7_ratio" value="2"/>
+  <PARAM id="b7_knee" value="12"/>
+  <PARAM id="b7_att" value="20"/>
+  <PARAM id="b7_rel" value="300"/>
+  <PARAM id="b7_range" value="4"/>
+</Parameters>

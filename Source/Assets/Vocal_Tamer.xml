@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Vocal Tamer">
+  <PARAM id="b1_on" value="1"/>
+  <PARAM id="b1_type" value="3"/>
+  <PARAM id="b1_freq" value="80"/>
+  <PARAM id="b1_q" value="0.7071"/>
+  <PARAM id="b1_slope" value="1"/>
+  <PARAM id="b3_on" value="1"/>
+  <PARAM id="b3_type" value="0"/>
+  <PARAM id="b3_freq" value="320"/>
+  <PARAM id="b3_q" value="1.2"/>
+  <PARAM id="b3_dyn" value="1"/>
+  <PARAM id="b3_mode" value="0"/>
+  <PARAM id="b3_thr" value="-30"/>
+  <PARAM id="b3_ratio" value="3"/>
+  <PARAM id="b3_knee" value="6"/>
+  <PARAM id="b3_att" value="10"/>
+  <PARAM id="b3_rel" value="150"/>
+  <PARAM id="b3_range" value="6"/>
+  <PARAM id="b5_on" value="1"/>
+  <PARAM id="b5_type" value="0"/>
+  <PARAM id="b5_freq" value="3200"/>
+  <PARAM id="b5_q" value="2.0"/>
+  <PARAM id="b5_dyn" value="1"/>
+  <PARAM id="b5_mode" value="0"/>
+  <PARAM id="b5_thr" value="-34"/>
+  <PARAM id="b5_ratio" value="3"/>
+  <PARAM id="b5_knee" value="6"/>
+  <PARAM id="b5_att" value="2"/>
+  <PARAM id="b5_rel" value="80"/>
+  <PARAM id="b5_range" value="6"/>
+  <PARAM id="b7_on" value="1"/>
+  <PARAM id="b7_type" value="2"/>
+  <PARAM id="b7_freq" value="9000"/>
+  <PARAM id="b7_q" value="0.7071"/>
+  <PARAM id="b7_gain" value="1.5"/>
+</Parameters>

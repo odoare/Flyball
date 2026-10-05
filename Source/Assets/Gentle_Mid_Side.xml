@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Gentle Mid Side">
+  <PARAM id="b3_on" value="1"/>
+  <PARAM id="b3_type" value="0"/>
+  <PARAM id="b3_freq" value="250"/>
+  <PARAM id="b3_q" value="1.0"/>
+  <PARAM id="b3_dyn" value="1"/>
+  <PARAM id="b3_mode" value="0"/>
+  <PARAM id="b3_thr" value="-28"/>
+  <PARAM id="b3_ratio" value="2.5"/>
+  <PARAM id="b3_knee" value="10"/>
+  <PARAM id="b3_att" value="10"/>
+  <PARAM id="b3_rel" value="200"/>
+  <PARAM id="b3_range" value="4"/>
+  <PARAM id="b3_chan" value="3"/>
+  <PARAM id="b6_on" value="1"/>
+  <PARAM id="b6_type" value="2"/>
+  <PARAM id="b6_freq" value="6000"/>
+  <PARAM id="b6_q" value="0.7071"/>
+  <PARAM id="b6_gain" value="2.0"/>
+  <PARAM id="b6_chan" value="4"/>
+  <PARAM id="b1_on" value="1"/>
+  <PARAM id="b1_type" value="3"/>
+  <PARAM id="b1_freq" value="120"/>
+  <PARAM id="b1_q" value="0.7071"/>
+  <PARAM id="b1_slope" value="0"/>
+  <PARAM id="b1_chan" value="4"/>
+</Parameters>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Resonance Expander">
+  <PARAM id="b4_on" value="1"/>
+  <PARAM id="b4_type" value="0"/>
+  <PARAM id="b4_freq" value="900"/>
+  <PARAM id="b4_q" value="4.0"/>
+  <PARAM id="b4_dyn" value="1"/>
+  <PARAM id="b4_mode" value="1"/>
+  <PARAM id="b4_thr" value="-45"/>
+  <PARAM id="b4_ratio" value="2"/>
+  <PARAM id="b4_knee" value="6"/>
+  <PARAM id="b4_att" value="2"/>
+  <PARAM id="b4_rel" value="120"/>
+  <PARAM id="b4_range" value="10"/>
+</Parameters>

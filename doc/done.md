@@ -1,0 +1,43 @@
+# Dynette: done
+
+Items from `doc/todo.md` that have been implemented, moved here with their
+original numbers so references between the two files stay valid. Newest first.
+Work that was never a todo item has no number.
+
+## First implementation (2026-10-05)
+
+The plugin described in `doc/Plugin Description.md`, built on the
+FX-Mechanics shell (Dede is the reference for it): `fxme::TopBar` with the
+preset bar and its browser, the icon and the splash with the fx-mechanics.com
+link, `Tooltips.h` and the machine-wide "?" switch, `FxmeLookAndFeel` set on
+the editor, `FxmeSlider` knobs, one `TextEntryFocusFixer`, the doc triplet, and
+the release workflow (Linux, Windows, macOS universal with a verification step
+that fails on a missing slice).
+
+- **DSP**: eight bands in series (bell, low / high shelf, high / low pass),
+  Regalia-Mitra sections with the cut correction, per-band detector (peak /
+  RMS, FF to FB blend, band-matched or custom detector filter, stereo / L / R /
+  M / S, internal or external sidechain, listen), four dynamics modes with
+  knee and range, log-domain ballistics; lookahead (forcing every band to
+  feedforward), 2x / 4x oversampling, latency reporting, delay-compensated
+  dry / wet, bypass crossfade, input and output gain.
+- **GUI**: the spectrum display with every layer of the specification (input,
+  output, sidechain spectra; static curve; range zones; live curve; nodes with
+  live ghosts and channel badges), all the mouse gestures of section 5.2, the
+  spectrum settings (window, averaging, tilt, peak hold, layers, EQ scale) as
+  badges; the band panel with its meter (threshold draggable on it); the
+  global bar with meters and A/B.
+- **Presets**: eight factory presets, partial (every preset load resets the
+  parameters to their defaults first).
+- **New in FxmeTools** (see its `doc/api-changes.md`): in core,
+  `RegaliaMitraEq.h`, `TptSvf.h` (with `SvfPassCascade`) and
+  `DynamicGainComputer.h`, with `core/tests/CoreDynamicEqTests.cpp`; in the
+  module, `DynamicsMeter`, `StereoLevelMeter`, `AbComparison` and
+  `AbCompareBar`.
+
+Checked: the FxmeTools core suite (16 programs, including the new one, 42
+checks: the cut / boost mirrors, the 0 dB crossing click test, the gain
+computer, the ballistics at 44.1 and 192 kHz), Dynette's engine tests (9
+checks against closed-form values), the CMake configure, and a syntax-only
+compile of every plugin source with JUCE's recommended warnings. Not yet
+built or run in a host: `doc/todo.md` item 1.

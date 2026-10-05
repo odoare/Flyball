@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Dynette factory preset. Parameters left out load at their default. -->
+<Parameters presetName="Bass Tightener">
+  <PARAM id="b1_on" value="1"/>
+  <PARAM id="b1_type" value="3"/>
+  <PARAM id="b1_freq" value="30"/>
+  <PARAM id="b1_q" value="0.7071"/>
+  <PARAM id="b1_slope" value="2"/>
+  <PARAM id="b2_on" value="1"/>
+  <PARAM id="b2_type" value="1"/>
+  <PARAM id="b2_freq" value="110"/>
+  <PARAM id="b2_q" value="0.7071"/>
+  <PARAM id="b2_dyn" value="1"/>
+  <PARAM id="b2_mode" value="0"/>
+  <PARAM id="b2_thr" value="-24"/>
+  <PARAM id="b2_ratio" value="4"/>
+  <PARAM id="b2_knee" value="8"/>
+  <PARAM id="b2_att" value="15"/>
+  <PARAM id="b2_rel" value="180"/>
+  <PARAM id="b2_range" value="6"/>
+  <PARAM id="b2_rmsw" value="30"/>
+</Parameters>
