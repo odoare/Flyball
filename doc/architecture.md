@@ -73,19 +73,19 @@ and make it pump), one sample late, which is what closes the loop.
 
 ## Where the code lives
 
-FxmeTools is two halves (see `lib/FxmeTools/CLAUDE.md`). New code added for
+FxmeTools is two halves (see `../FxmeTools/CLAUDE.md`). New code added for
 Dynette went to FxmeTools wherever it is not specific to this plugin.
 
 | File | Half | What |
 |---|---|---|
-| `lib/FxmeTools/core/FxmeTools/dsp/RegaliaMitraEq.h` | FxmeTools core (new) | The bell and the two shelves, gain outside the recursion, cut correction, frequency / Q glide, exact magnitude response for drawing. |
-| `lib/FxmeTools/core/FxmeTools/dsp/TptSvf.h` | FxmeTools core (new) | The trapezoidal SVF (Cytomic form) with analog-prototype responses, and `SvfPassCascade`, the 12 / 24 / 48 dB/oct Butterworth high- and low-passes. |
-| `lib/FxmeTools/core/FxmeTools/dsp/DynamicGainComputer.h` | FxmeTools core (new) | `LevelDetector` (peak, RMS), `GainComputer` (four modes, knee, range), `GainBallistics` (attack / release in dB). |
-| `lib/FxmeTools/core/tests/CoreDynamicEqTests.cpp` | FxmeTools core (new) | Tests of the three headers above. |
-| `lib/FxmeTools/FxmeTools/components/DynamicsMeter.h` | FxmeTools module (new) | Detector level against a draggable threshold marker, plus a bipolar gain-change bar. |
-| `lib/FxmeTools/FxmeTools/components/StereoLevelMeter.h` | FxmeTools module (new) | Compact 1 or 2 channel RMS + peak-hold meter. |
-| `lib/FxmeTools/FxmeTools/presets/AbComparison.h` | FxmeTools module (new) | Two slots of the APVTS state, A and B. |
-| `lib/FxmeTools/FxmeTools/components/AbCompareBar.h` | FxmeTools module (new) | Its widget: A, B, copy. |
+| `../FxmeTools/core/FxmeTools/dsp/RegaliaMitraEq.h` | FxmeTools core (new) | The bell and the two shelves, gain outside the recursion, cut correction, frequency / Q glide, exact magnitude response for drawing. |
+| `../FxmeTools/core/FxmeTools/dsp/TptSvf.h` | FxmeTools core (new) | The trapezoidal SVF (Cytomic form) with analog-prototype responses, and `SvfPassCascade`, the 12 / 24 / 48 dB/oct Butterworth high- and low-passes. |
+| `../FxmeTools/core/FxmeTools/dsp/DynamicGainComputer.h` | FxmeTools core (new) | `LevelDetector` (peak, RMS), `GainComputer` (four modes, knee, range), `GainBallistics` (attack / release in dB). |
+| `../FxmeTools/core/tests/CoreDynamicEqTests.cpp` | FxmeTools core (new) | Tests of the three headers above. |
+| `../FxmeTools/FxmeTools/components/DynamicsMeter.h` | FxmeTools module (new) | Detector level against a draggable threshold marker, plus a bipolar gain-change bar. |
+| `../FxmeTools/FxmeTools/components/StereoLevelMeter.h` | FxmeTools module (new) | Compact 1 or 2 channel RMS + peak-hold meter. |
+| `../FxmeTools/FxmeTools/presets/AbComparison.h` | FxmeTools module (new) | Two slots of the APVTS state, A and B. |
+| `../FxmeTools/FxmeTools/components/AbCompareBar.h` | FxmeTools module (new) | Its widget: A, B, copy. |
 | `Source/dsp/DynamicEqBand.h` | Dynette (JUCE-free) | One band: channel domain, detector chain, gain, section, enable crossfade, GUI atomics. |
 | `Source/dsp/DynamicEqEngine.h` | Dynette (JUCE-free) | The bands in series, the lookahead delay, the listen bus; `numBands`. |
 | `Source/PluginProcessor.*` | Dynette | APVTS, presets, A/B, oversampling, gains, dry path, bypass, meters, spectrum taps, latency reporting. |
@@ -93,7 +93,7 @@ Dynette went to FxmeTools wherever it is not specific to this plugin.
 | `Source/ParamHelpers.h` | Dynette | Setting parameters from the GUI through the host, inside gestures. |
 | `Source/EqDisplay.*` | Dynette | The spectrum and curves view with the nodes. |
 | `Source/BandPanel.*` | Dynette | The band selector and the selected band's controls and meter. |
-| `Source/GlobalBar.*` | Dynette | The global controls. |
+| `Source/GlobalBar.*` | Dynette | The global controls: a column right of the spectrum. |
 | `Source/PluginEditor.*` | Dynette | The window: top bar, the three panes, splash, tooltips. |
 | `Source/Theme.h`, `Tooltips.h`, `AppSettings.h` | Dynette | Look, every hover string, the machine-wide "?" setting. |
 | `tests/EngineTests.cpp` | Dynette | Offline engine tests (FxmeCore only). |

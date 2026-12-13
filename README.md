@@ -56,12 +56,13 @@ Copy `Dynette.vst3` to your VST3 folder (`~/.vst3` on Linux,
 
 ## Building
 
-JUCE is expected as a sibling directory of this repository (`../JUCE`).
-FxmeTools is a submodule and carries WDL as a nested one, so initialise them
-recursively:
+JUCE and FxmeTools are used from sibling clones (`../JUCE`, `../FxmeTools`)
+when they exist; otherwise CMake fetches the commits pinned in
+`cmake/Dependencies.cmake` into `build/_deps`. The configure output says which
+one each dependency came from. Pass `-DFXME_USE_SIBLINGS=OFF` to build from
+the pins alone, as CI and releases do.
 
 ```sh
-git submodule update --init --recursive
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target Dynette_VST3 -j2
 ```
@@ -74,4 +75,4 @@ The engine has offline tests that need no JUCE:
 
 (c) 2026 Olivier Doaré. The plugin sources carry `LGPL-3.0-or-later`; the
 FxmeTools module (JUCE side) is dual-licensed AGPL-3.0 / commercial, like
-JUCE itself (see `lib/FxmeTools/LICENSE.md`).
+JUCE itself (see FxmeTools' `LICENSE.md`).

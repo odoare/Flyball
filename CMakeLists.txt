@@ -21,14 +21,14 @@ project(Dynette VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# JUCE is expected as a sibling of this repo; FxmeTools lives in-tree as a git
-# submodule under lib/. The helper registers the JUCE module and adds FxmeCore,
-# the JUCE-free half (the Regalia-Mitra sections, the gain computer, the
-# spectrum analyser), as a second include root for the same <FxmeTools/...>
-# spelling. Dynette compiles none of the WDL convolution sources, so it links
-# the two targets directly rather than through fxmetools_attach().
-add_subdirectory(../JUCE JUCE)
-include(${CMAKE_CURRENT_SOURCE_DIR}/lib/FxmeTools/cmake/FxmeTools.cmake)
+# JUCE and FxmeTools: sibling clones (../JUCE, ../FxmeTools) when present,
+# otherwise the commits pinned in cmake/Dependencies.cmake. FxmeTools.cmake
+# registers the JUCE module and adds FxmeCore, the JUCE-free half (the
+# Regalia-Mitra sections, the gain computer, the spectrum analyser), as a
+# second include root for the same <FxmeTools/...> spelling. Dynette compiles
+# none of the WDL convolution sources, so it links the two targets directly
+# rather than through fxmetools_attach().
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Dependencies.cmake)
 
 juce_add_plugin(Dynette
     COMPANY_NAME                "FX-Mechanics"

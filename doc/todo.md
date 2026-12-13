@@ -3,9 +3,9 @@
 Known, scoped work. Each item gives its priority and where the code lives.
 Done items move to `doc/done.md` with their numbers, so references stay valid.
 
-Items touching `lib/FxmeTools` are edits to the shared library: keep its API
+Items touching `../FxmeTools` are edits to the shared library: keep its API
 backward-compatible, add a core test for DSP, and record anything a consumer
-can observe in `lib/FxmeTools/doc/api-changes.md`.
+can observe in `../FxmeTools/doc/api-changes.md`.
 
 **Parameters and saved state.** Dynette has not been released, so the state is
 version 1 and nothing needs migrating yet. Parameter IDs and the order of the
