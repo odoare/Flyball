@@ -24,6 +24,7 @@
 #include "EqDisplay.h"
 #include "GlobalBar.h"
 #include "Theme.h"
+#include "FlyballVersion.h"   // generated: FLYBALL_VERSION_DISPLAY
 
 //==============================================================================
 class FlyballAudioProcessorEditor : public juce::AudioProcessorEditor
@@ -49,7 +50,7 @@ private:
     fxme::FxmeLookAndFeel laf;
 
     fxme::TopBar topBar { flyball::theme::displayName, "Dynamic EQ",
-                          JucePlugin_VersionString, logoImage() };
+                          FLYBALL_VERSION_DISPLAY, logoImage() };
     fxme::PresetBarComponent presetBar { processor.getPresetManager() };
     fxme::AccentToggle tooltipsButton;
     fxme::InfoButton infoButton;

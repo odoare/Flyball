@@ -1,110 +1,184 @@
 name: Release
 
-# Cut a release by pushing a version tag (e.g. `git tag v0.1.0 && git push --tags`).
-# `workflow_dispatch` lets you run the three platform builds by hand (from the
-# Actions tab) to test them without publishing — the release job is skipped
-# unless the run was triggered by a tag.
+# Version tags publish; workflow_dispatch runs the same three builds without
+# publishing, which is how a release is rehearsed before the tag exists.
 on:
   push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
+# JUCE and FxmeTools (with WDL) are fetched by CMake at the commits pinned in
+# cmake/Dependencies.cmake; -DFXME_USE_SIBLINGS=OFF makes sure of it.
+#
+# The version is the tag's: cmake/Version.cmake reads it with git describe
+# (hence fetch-depth: 0), for the hosts, the window, the archive names and the
+# macOS installer, all through build/version.txt. A manual run builds whatever
+# the latest tag gives. The release notes are the tag's section of
+# CHANGELOG.md (.github/changelog-notes.sh): a tag without one stops the
+# workflow at its first job.
+
 jobs:
-  # ── Linux x86_64 ──────────────────────────────────────────────────────────
-  build-linux-x86_64:
+  # ------------------------------------------------------------ changelog ---
+  changelog:
     runs-on: ubuntu-latest
     steps:
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y \
-            libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
-            libxcursor-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev \
-            libcurl4-openssl-dev libwebkit2gtk-4.1-dev \
-            libxi-dev libegl-dev
+      - uses: actions/checkout@v4
+      - name: Check CHANGELOG.md has the tag's section
+        if: startsWith(github.ref, 'refs/tags/')
+        run: bash .github/changelog-notes.sh "${GITHUB_REF_NAME#v}" > /dev/null
 
+  # ---------------------------------------------------------------- Linux ---
+  build-linux:
+    needs: changelog
+    runs-on: ubuntu-24.04  # not -latest: its newer glibc would not load on older systems
+    steps:
       - uses: actions/checkout@v4
         with:
           path: Flyball
+          fetch-depth: 0   # history and tags: the version is the tag's (cmake/Version.cmake)
 
-      - name: Configure & Build
+      - name: Install JUCE build dependencies
         run: |
-          # JUCE and FxmeTools (with WDL) are fetched at the commits pinned in
-          # cmake/Dependencies.cmake: no sibling clones on the runner.
-          cmake -B Flyball/build -S Flyball -DCMAKE_BUILD_TYPE=Release -DFXME_USE_SIBLINGS=OFF
-          # The embedded factory presets link as one blob — build that target
-          # alone first to keep peak RAM down, then the rest.
-          cmake --build Flyball/build --config Release --target FlyballBinaryData --parallel 1
-          cmake --build Flyball/build --config Release --parallel 2
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev \
+            libcurl4-openssl-dev libwebkit2gtk-4.1-dev \
+            libxi-dev libegl-dev    # JUCE 9: XInput2 (multi-touch), EGL (OpenGL)
+
+      - name: Configure
+        run: |
+          cmake -B Flyball/build -S Flyball \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFXME_USE_SIBLINGS=OFF \
+            -DFLYBALL_BUILD_TESTS=ON
+
+      # The embedded artwork and factory presets on their own first, to keep
+      # peak RAM down, then the rest. --parallel 2 throughout: Release links
+      # with -flto, and several LTO links at once is what kills a runner.
+      - name: Build binary data
+        run: cmake --build Flyball/build --config Release --target FlyballBinaryData --parallel 1
+
+      - name: Build
+        run: cmake --build Flyball/build --config Release --parallel 2
+
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          BUILT=$(tr -d '[:space:]' < Flyball/build/version.txt)
+          echo "Version built: $BUILT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$BUILT" != "${GITHUB_REF_NAME#v}" ]]; then
+            echo "::error::built $BUILT, but the tag is $GITHUB_REF_NAME"; exit 1
+          fi
+
+      - name: Test
+        run: Flyball/build/FlyballEngineTests
 
       - name: Package
         run: |
+          set -euo pipefail
+          VERSION=$(tr -d '[:space:]' < Flyball/build/version.txt)   # the tag's, as CMake found it
           ART=Flyball/build/Flyball_artefacts/Release
-          mkdir -p staging
-          cp -r "$ART/VST3/Flyball.vst3" staging/
-          cp -r "$ART/Standalone/Flyball" staging/
-          zip -r ${{ github.workspace }}/Flyball-Linux-x86_64.zip staging/
+          mkdir -p stage
+          cp -r "$ART/VST3/Flyball.vst3" stage/
+          cp -r "$ART/Standalone/Flyball" stage/Flyball-standalone
+          cp Flyball/README.md stage/
+          cd stage && zip -r "../Flyball-${VERSION}-linux-x86_64.zip" .
 
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86_64
-          path: Flyball-Linux-x86_64.zip
+          path: Flyball-*-linux-x86_64.zip
 
-  # ── Windows x86_64 ────────────────────────────────────────────────────────
+  # -------------------------------------------------------------- Windows ---
   build-windows:
+    needs: changelog
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
           path: Flyball
+          fetch-depth: 0   # history and tags: the version is the tag's (cmake/Version.cmake)
 
-      - name: Set up MSVC environment
-        uses: ilammy/msvc-dev-cmd@v1
+      - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
-      - name: Configure & Build
+      - name: Configure
+        run: cmake -B Flyball/build -S Flyball -G Ninja -DCMAKE_BUILD_TYPE=Release -DFXME_USE_SIBLINGS=OFF
+
+      - name: Build binary data
+        run: cmake --build Flyball/build --config Release --target FlyballBinaryData --parallel 1
+
+      - name: Build
+        run: cmake --build Flyball/build --config Release --parallel 2
+
+      - name: Check the version against the tag
+        shell: bash
         run: |
-          cmake -B Flyball/build -S Flyball -G Ninja -DCMAKE_BUILD_TYPE=Release -DFXME_USE_SIBLINGS=OFF
-          cmake --build Flyball/build --target FlyballBinaryData --parallel 1
-          cmake --build Flyball/build --parallel
+          BUILT=$(tr -d '[:space:]' < Flyball/build/version.txt)
+          echo "Version built: $BUILT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$BUILT" != "${GITHUB_REF_NAME#v}" ]]; then
+            echo "::error::built $BUILT, but the tag is $GITHUB_REF_NAME"; exit 1
+          fi
 
       - name: Package
         shell: bash
         run: |
+          set -euo pipefail
+          VERSION=$(tr -d '[:space:]' < Flyball/build/version.txt)   # the tag's, as CMake found it
           ART=Flyball/build/Flyball_artefacts/Release
-          mkdir -p staging
-          cp -r "$ART/VST3/Flyball.vst3" staging/
-          cp -r "$ART/Standalone/Flyball.exe" staging/
-          7z a Flyball-Windows-x86_64.zip ./staging/*
+          mkdir -p stage
+          cp -r "$ART/VST3/Flyball.vst3" stage/
+          cp -r "$ART/Standalone/Flyball.exe" stage/
+          cp Flyball/README.md stage/
+          cd stage && 7z a "../Flyball-${VERSION}-windows-x86_64.zip" .
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x86_64
-          path: Flyball-Windows-x86_64.zip
+          path: Flyball-*-windows-x86_64.zip
 
-  # ── macOS universal (arm64 + x86_64) ──────────────────────────────────────
+  # ---------------------------------------------------------------- macOS ---
   build-macos:
-    runs-on: macos-14
+    needs: changelog
+    # macos-15 is Apple Silicon (macos-14 is no longer offered). A build that
+    # loses the architecture list here produces an arm64-only bundle that
+    # looks perfectly fine on the runner.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
           path: Flyball
+          fetch-depth: 0   # history and tags: the version is the tag's (cmake/Version.cmake)
 
-      - name: Configure & Build
+      # Passed as -D as well as being set in CMakeLists: a -D is in the cache
+      # before any line of CMakeLists runs, so it cannot be lost to file
+      # ordering.
+      - name: Configure
         run: |
-          # Passed explicitly as well as set in CMakeLists: a -D on the command
-          # line is in the cache before any CMakeLists line runs, so it cannot
-          # be missed the way an in-file set() after project() can.
           cmake -B Flyball/build -S Flyball \
             -DCMAKE_BUILD_TYPE=Release \
             -DFXME_USE_SIBLINGS=OFF \
             -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
-          cmake --build Flyball/build --config Release --target FlyballBinaryData --parallel 1
-          # Capped at 2: the universal build doubles the compile/link load.
-          cmake --build Flyball/build --config Release --parallel 2
+
+      - name: Build binary data
+        run: cmake --build Flyball/build --config Release --target FlyballBinaryData --parallel 1
+
+      # Capped at 2: a universal build doubles both the compile and the LTO
+      # link load.
+      - name: Build
+        run: cmake --build Flyball/build --config Release --parallel 2
+
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          BUILT=$(tr -d '[:space:]' < Flyball/build/version.txt)
+          echo "Version built: $BUILT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$BUILT" != "${GITHUB_REF_NAME#v}" ]]; then
+            echo "::error::built $BUILT, but the tag is $GITHUB_REF_NAME"; exit 1
+          fi
 
       # This step has to be able to fail. A verification that only prints
       # `lipo -info` lets a single-architecture build sail through and ship,
@@ -126,82 +200,81 @@ jobs:
             info=$(lipo -info "$bundle")
             echo "$info"
             for arch in x86_64 arm64; do
-              if ! grep -qw "$arch" <<< "$info"; then
-                echo "::error::$bundle has no $arch slice"; status=1
-              fi
+              grep -qw "$arch" <<< "$info" \
+                || { echo "::error::$bundle has no $arch slice"; status=1; }
             done
             # Intel users on Catalina need this to be <= 10.15.
             vtool -show-build "$bundle" | grep -E 'minos|platform' || true
           done
           exit $status
 
-      # Ad-hoc signature. Unsigned bundles built on another machine are a
-      # classic "the plugin never appears in the scan": recent macOS refuses to
-      # load them, and AU validation rejects them outright. This is not
-      # notarisation — users still have to clear the download quarantine — but
-      # it removes the failure that costs nothing to remove.
+      # Ad-hoc signature: free, no Apple account, and it does nothing for
+      # Gatekeeper. It only makes the bundle internally consistent, which
+      # arm64 code needs to execute at all. The "plugin missing in my DAW"
+      # report is quarantine, answered in the README.
       - name: Ad-hoc codesign
         run: |
           set -euo pipefail
           ART=Flyball/build/Flyball_artefacts/Release
-          for bundle in "$ART/VST3/Flyball.vst3" "$ART/AU/Flyball.component" "$ART/Standalone/Flyball.app"; do
-            codesign --force --deep --sign - --timestamp=none "$bundle"
-            codesign --verify --verbose "$bundle"
+          for b in "$ART/VST3/Flyball.vst3" "$ART/AU/Flyball.component" "$ART/Standalone/Flyball.app"; do
+            codesign --force --deep --sign - --timestamp=none "$b"
+            codesign --verify --verbose "$b"
           done
 
       - name: Build pkg installer
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          [[ "$VERSION" =~ ^[0-9] ]] || VERSION="0.1.0"   # manual runs have no tag
+          set -euo pipefail
+          VERSION=$(tr -d '[:space:]' < Flyball/build/version.txt)   # the tag's, as CMake found it
           ART=Flyball/build/Flyball_artefacts/Release
           mkdir -p pkg_root/Library/Audio/Plug-Ins/VST3
           mkdir -p pkg_root/Library/Audio/Plug-Ins/Components
-          cp -r "$ART/VST3/Flyball.vst3" pkg_root/Library/Audio/Plug-Ins/VST3/
+          cp -r "$ART/VST3/Flyball.vst3"    pkg_root/Library/Audio/Plug-Ins/VST3/
           cp -r "$ART/AU/Flyball.component" pkg_root/Library/Audio/Plug-Ins/Components/
-          pkgbuild \
-            --root pkg_root \
-            --identifier com.FXMechanics.Flyball \
-            --version "$VERSION" \
-            --install-location / \
-            Flyball-macOS.pkg
+          pkgbuild --root pkg_root --identifier com.FXMechanics.Flyball \
+                   --version "$VERSION" --install-location / \
+                   "Flyball-${VERSION}-macOS.pkg"
+
+      - name: Package zip
+        run: |
+          set -euo pipefail
+          VERSION=$(tr -d '[:space:]' < Flyball/build/version.txt)   # the tag's, as CMake found it
+          ART=Flyball/build/Flyball_artefacts/Release
+          mkdir -p stage
+          cp -r "$ART/VST3/Flyball.vst3"      stage/
+          cp -r "$ART/AU/Flyball.component"   stage/
+          cp -r "$ART/Standalone/Flyball.app" stage/
+          cp Flyball/README.md stage/
+          cd stage && zip -ry "../Flyball-${VERSION}-macOS.zip" .
 
       - uses: actions/upload-artifact@v4
         with:
           name: macos-pkg
-          path: Flyball-macOS.pkg
-
-      - name: Package VST3, AU and Standalone zips
-        run: |
-          ART=Flyball/build/Flyball_artefacts/Release
-          mkdir -p staging
-          cp -r "$ART/VST3/Flyball.vst3" staging/
-          cp -r "$ART/AU/Flyball.component" staging/
-          cp -r "$ART/Standalone/Flyball.app" staging/
-          zip -r ${{ github.workspace }}/Flyball-macOS-universal.zip staging/
+          path: Flyball-*-macOS.pkg
 
       - uses: actions/upload-artifact@v4
         with:
           name: macos-zip
-          path: Flyball-macOS-universal.zip
+          path: Flyball-*-macOS.zip
 
-  # ── Publish GitHub Release (tag pushes only) ──────────────────────────────
+  # -------------------------------------------------------------- release ---
   release:
-    needs: [build-linux-x86_64, build-windows, build-macos]
+    needs: [build-linux, build-windows, build-macos]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download all artefacts
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            .github
+      - name: Release notes from CHANGELOG.md
+        run: bash .github/changelog-notes.sh "${GITHUB_REF_NAME#v}" > release-notes.md
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
-          merge-multiple: true
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            artifacts/*.zip
-            artifacts/*.pkg
-          generate_release_notes: true
+          files: artifacts/**/*
+          body_path: release-notes.md

@@ -16,7 +16,9 @@ if(APPLE)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Target architectures")
 endif()
 
-project(Flyball VERSION 0.1.0 LANGUAGES C CXX)
+# The version is the git tag's (cmake/Version.cmake), nowhere else.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake)
+project(Flyball VERSION ${FLYBALL_VERSION_NUMBER} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -58,7 +60,16 @@ file(GLOB_RECURSE FLYBALL_SOURCES CONFIGURE_DEPENDS
 target_sources(Flyball PRIVATE ${FLYBALL_SOURCES})
 target_include_directories(Flyball PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Source
-    ${CMAKE_CURRENT_SOURCE_DIR}/Source/dsp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source/dsp
+    ${CMAKE_CURRENT_BINARY_DIR}/generated)
+
+# The version the window shows, in a generated header (rewritten only when it
+# changes, so a commit recompiles the editor, not the plugin); version.txt for
+# the release workflow (archive names, the macOS installer's version, and the
+# check against the tag).
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/FlyballVersion.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/generated/FlyballVersion.h @ONLY)
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/version.txt "${FLYBALL_VERSION_NUMBER}\n")
 
 # Image assets (logo, icon, splash) and factory preset XML. PresetManager keeps
 # every embedded "*_xml" resource whose root tag matches the APVTS state type

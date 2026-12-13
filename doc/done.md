@@ -4,6 +4,16 @@ Items from `doc/todo.md` that have been implemented, moved here with their
 original numbers so references between the two files stay valid. Newest first.
 Work that was never a todo item has no number.
 
+## Version from the tag, CHANGELOG.md (2026-12-13)
+
+The FX-Mechanics release convention: the version comes from the git tag
+(`cmake/Version.cmake`, before `project()`; `FlyballVersion.h` generated for
+the top bar; `version.txt` for the workflow), `CHANGELOG.md` in the Keep a
+Changelog format, and the release workflow reworked like ModalDish's: a
+changelog job first, `fetch-depth: 0`, the version checked against the tag,
+versioned archive names, the engine tests run on Linux, `macos-15`, and the
+release notes taken from the changelog (`.github/changelog-notes.sh`).
+
 ## FxmeNet-aware (2026-12-13)
 
 A `fxme::net::NetBridge` and telemetry for everything the editor reads that is

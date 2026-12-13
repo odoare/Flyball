@@ -267,6 +267,14 @@ The engine has offline tests that need no JUCE:
 `cmake -S . -B build -DFLYBALL_BUILD_TESTS=ON`, then build and run
 `FlyballEngineTests`.
 
+### Versions and releases
+
+The version comes from the latest `vX.Y.Z` git tag, nowhere else
+(`cmake/Version.cmake`): the window shows `0.1.0` on the tag,
+`0.1.0-3-gabc1234` three commits after it, and `0.0.0-dev` before any tag.
+Changes are recorded in [CHANGELOG.md](CHANGELOG.md), whose header says how
+to cut a release; the tag's section becomes the GitHub release notes.
+
 ## Licence
 
 (c) 2026 Olivier Doaré. The plugin sources carry `LGPL-3.0-or-later`; the
