@@ -4,8 +4,9 @@
 
     Dynette's window, top to bottom: the FX-Mechanics top bar (logo, name,
     the plugin's icon, the preset bar and its browser, the "?" switch for the
-    hover help, the info button); the global controls; the spectrum display
-    with the bands' curves and nodes (the whole point of the plugin); the
+    hover help, the info button); the spectrum display
+    with the bands' curves and nodes (the whole point of the plugin), with the
+    global controls in a column on its right; the
     band panel of the selected band. The splash covers everything when shown.
 
     Author: Olivier Doaré, github.com/odoare

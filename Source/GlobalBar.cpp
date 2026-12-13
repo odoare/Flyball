@@ -101,48 +101,38 @@ void GlobalBar::paint (juce::Graphics& g)
 
     g.setColour (theme::dimText);
     g.setFont (juce::FontOptions (11.0f));
-    g.drawText ("Oversampling", osLabel, juce::Justification::centredLeft);
-    g.drawText ("Compare", abLabel, juce::Justification::centredLeft);
+    g.drawText ("Oversampling", osLabel, juce::Justification::centred);
+    g.drawText ("Compare", abLabel, juce::Justification::centred);
 }
 
 void GlobalBar::resized()
 {
-    auto r = getLocalBounds().reduced (10, 6);
-    const int knobW = 78, meterW = 16;
+    auto r = getLocalBounds().reduced (6);
+    const int knobH = 84, labelH = 16, controlH = 22, gap = 8;
+    const int half = r.getWidth() / 2, meterW = 18;
 
-    auto gainGroup = [&] (fxme::FxmeSlider& k, fxme::StereoLevelMeter& m)
+    // From the bottom: A/B, bypass, oversampling, then mix and lookahead.
+    abBar.setBounds (r.removeFromBottom (controlH));
+    abLabel = r.removeFromBottom (labelH);
+    r.removeFromBottom (gap);
+    bypassToggle.setBounds (r.removeFromBottom (controlH).reduced (12, 0));
+    r.removeFromBottom (gap);
+    osCombo.setBounds (r.removeFromBottom (controlH).reduced (12, 0));
+    osLabel = r.removeFromBottom (labelH);
+    r.removeFromBottom (gap);
+
+    auto knobs = r.removeFromBottom (knobH);
+    mixKnob.setBounds (knobs.removeFromLeft (half));
+    lookaheadKnob.setBounds (knobs);
+    r.removeFromBottom (gap);
+
+    // The two gains: knob on top, its meter takes the height left.
+    auto gainColumn = [&] (juce::Rectangle<int> column, fxme::FxmeSlider& k, fxme::StereoLevelMeter& m)
     {
-        k.setBounds (r.removeFromLeft (knobW));
-        r.removeFromLeft (2);
-        m.setBounds (r.removeFromLeft (meterW).reduced (0, 6));
-        r.removeFromLeft (14);
+        k.setBounds (column.removeFromTop (knobH));
+        column.removeFromTop (4);
+        m.setBounds (column.withSizeKeepingCentre (meterW, column.getHeight()));
     };
-
-    gainGroup (inKnob, inMeter);
-    mixKnob.setBounds (r.removeFromLeft (knobW));
-    lookaheadKnob.setBounds (r.removeFromLeft (knobW));
-    r.removeFromLeft (14);
-
-    // Right side: A/B, bypass, oversampling.
-    auto right = r.removeFromRight (420);
-    gainGroup (outKnob, outMeter);
-
-    auto column = [&right] (int w)
-    {
-        auto c = right.removeFromLeft (w);
-        right.removeFromLeft (14);
-        return c.withSizeKeepingCentre (w, 46);
-    };
-
-    auto os = column (110);
-    osLabel = os.removeFromTop (18);
-    osCombo.setBounds (os.removeFromTop (24));
-
-    auto byp = column (90);
-    byp.removeFromTop (18);
-    bypassToggle.setBounds (byp.removeFromTop (24));
-
-    auto ab = column (150);
-    abLabel = ab.removeFromTop (18);
-    abBar.setBounds (ab.removeFromTop (24));
+    gainColumn (r.removeFromLeft (half), inKnob, inMeter);
+    gainColumn (r, outKnob, outMeter);
 }

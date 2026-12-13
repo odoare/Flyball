@@ -28,7 +28,7 @@ namespace bar
 }
 
 //==============================================================================
-/** The global controls under the top bar (GlobalBar). */
+/** The global controls right of the spectrum (GlobalBar). */
 namespace global
 {
     inline constexpr auto inGain    = "Input gain, before the bands (and their detectors).";

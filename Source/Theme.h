@@ -95,7 +95,7 @@ namespace dynette::theme
 
     // Geometry
     inline constexpr int topBarHeight    = 54;
-    inline constexpr int globalBarHeight = 92;
+    inline constexpr int globalColumnWidth = 156;
     inline constexpr int bandStripHeight = 236;
     inline constexpr int margin          = 8;
 

@@ -147,10 +147,10 @@ void DynetteAudioProcessorEditor::resized()
     topBar.setBounds (area.removeFromTop (theme::topBarHeight));
     area.reduce (theme::margin, theme::margin);
 
-    globalBar.setBounds (area.removeFromTop (theme::globalBarHeight));
-    area.removeFromTop (theme::margin);
     bandPanel.setBounds (area.removeFromBottom (theme::bandStripHeight));
     area.removeFromBottom (theme::margin);
+    globalBar.setBounds (area.removeFromRight (theme::globalColumnWidth));
+    area.removeFromRight (theme::margin);
     display.setBounds (area);
 
     splash.setBounds (getLocalBounds());

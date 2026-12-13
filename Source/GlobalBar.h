@@ -2,9 +2,10 @@
   ------------------------------------------------------------------------------
     GlobalBar.h
 
-    The global controls, under the top bar: input gain and its meter, output
-    gain and its meter, dry / wet, lookahead, oversampling, bypass, and the
-    A/B comparison. (The preset selector is in the top bar.)
+    The global controls, a column on the right of the spectrum: input and
+    output gain side by side, each over its vertical meter, then dry / wet and
+    lookahead, oversampling, bypass, and the A/B comparison. (The preset
+    selector is in the top bar.)
 
     Author: Olivier Doaré, github.com/odoare
     (c) 2026 Olivier Doaré
