@@ -201,6 +201,9 @@ drag. The right bar is the gain the band is adding or removing.
 | Bypass | | short crossfade to the untouched input |
 | Compare | A, B, A>B | two sets of settings; the third button copies the current one to the other |
 
+Flyball works with FxmeNet: its processing can run on a server on the local
+network while its window stays in the DAW, spectra and meters included.
+
 Lookahead and oversampling add latency. Flyball reports it to the host and
 delays the dry signal to match, so Mix and Bypass stay aligned.
 

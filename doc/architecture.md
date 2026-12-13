@@ -289,6 +289,37 @@ sensibly past eight. Raising the count is state-compatible.
   `setValueNotifyingHost` inside a begin / end gesture (`ParamHelpers.h`), so
   it is recorded as automation like a knob turn.
 
+## FxmeNet
+
+Flyball is FxmeNet-aware (tier 2): a `fxme::net::NetBridge`, the processor's
+last member, so FxmeNet can run its DSP in a source instance on a server while
+the editor stays in a mirror instance in the DAW. Parameters travel by
+themselves; everything else the editor reads is registered as telemetry in
+`registerTelemetry()`:
+
+| Channel | Kind | The editor reads |
+|---|---|---|
+| `in`, `out`, `sc` | tap | the three spectra (pushed into the mirror's taps) |
+| `inRms1/2`, `outRms1/2` | value | the global meters' RMS |
+| `inPeak1/2`, `outPeak1/2` | peak | their peaks |
+| `b<n>_applied`, `b<n>_dyn` | scalar | the live curve, the ghost nodes, the band meter's gain |
+| `b<n>_level` | peak | the band meter's detector level |
+| `tapRate`, `channels`, `scUsed` | scalar | the analyzers' rate, mono / stereo, the sidechain spectrum |
+| `alive` | value | 1 once a frame arrived (see below) |
+
+The getters return the received values when `net.isMirror()`. Before the
+first frame they return neutral ones: an empty `takePeak()` answers 0 dBFS,
+which would draw full meters, so the peaks read the floor until `alive`
+(stored as 1 on any non-mirror instance in `prepareToPlay`) has arrived.
+
+Nothing else needs wiring. The view settings and the A/B slots live in the
+mirror, whose state is the one the DAW saves; presets and A/B switching only
+move parameters; the editor triggers nothing that is not a parameter (Listen
+is one). So there is no `notifyStateChanged()` and no event.
+
+To check it: `FxmeNetLoopback ~/.vst3/Flyball.vst3` (FxmeNet's
+`Tools/Loopback`), whose mirror's spectra and meters must follow the source's.
+
 ## State and presets
 
 - `getStateInformation` writes the APVTS state with a `version` attribute (1)

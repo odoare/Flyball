@@ -140,7 +140,47 @@ FlyballAudioProcessor::FlyballAudioProcessor()
     for (auto* tap : { &inputTap, &outputTap, &sidechainTap })
         tap->setEnabled (true);
 
+    registerTelemetry();
     startTimerHz (10);
+}
+
+void FlyballAudioProcessor::registerTelemetry()
+{
+    auto& t = net.telemetry();
+
+    // The three spectra: the samples are pushed into the mirror's taps, so
+    // the display's analyzers work unchanged.
+    t.addTap ("in", inputTap);
+    t.addTap ("out", outputTap);
+    t.addTap ("sc", sidechainTap);
+
+    t.addValue ("alive", netAlive);
+    t.addScalar (netTapRate, [this] { return (float) tapRate.load(); });
+    t.addScalar (netChannels, [this] { return (float) mainChannels.load(); });
+    t.addScalar (netScUsed, [this] { return sidechainUsed.load() ? 1.0f : 0.0f; });
+
+    // The input and output meters: RMS as values, peaks read and reset.
+    for (size_t c = 0; c < 2; ++c)
+    {
+        t.addValue ("inRms" + juce::String ((int) c + 1), inMeter[c].rmsDb);
+        t.addValue ("outRms" + juce::String ((int) c + 1), outMeter[c].rmsDb);
+        t.addPeak (netInPeak[c], [this, c] { return inMeter[c].takePeak(); });
+        t.addPeak (netOutPeak[c], [this, c] { return outMeter[c].takePeak(); });
+    }
+
+    // Per band: the gain applied (the live curve), its dynamic part (the
+    // band's meter and ghost node) and the detector level (the band meter).
+    for (int b = 0; b < flyball::numBands; ++b)
+    {
+        auto& n = netNames[(size_t) b];
+        const auto prefix = "b" + juce::String (b + 1) + "_";
+        n.applied = prefix + "applied";
+        n.dynamic = prefix + "dyn";
+        n.level   = prefix + "level";
+        t.addScalar (n.applied, [this, b] { return engine.getBandConst (b).getAppliedGainDb(); });
+        t.addScalar (n.dynamic, [this, b] { return engine.getBandConst (b).getDynamicGainDb(); });
+        t.addPeak (n.level, [this, b] { return engine.getBand (b).takeDetectorLevelDb(); });
+    }
 }
 
 FlyballAudioProcessor::~FlyballAudioProcessor()
@@ -242,6 +282,8 @@ void FlyballAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
     const int numCh = juce::jlimit (1, 2, getMainBusNumInputChannels());
     mainChannels.store (numCh);
     tapRate.store (baseRate);
+    if (! net.isMirror())
+        netAlive.store (1.0f);   // FxmeNet: tells a mirror its telemetry is real
 
     for (size_t k = 0; k < oversamplers.size(); ++k)
     {

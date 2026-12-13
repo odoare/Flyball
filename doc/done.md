@@ -4,6 +4,14 @@ Items from `doc/todo.md` that have been implemented, moved here with their
 original numbers so references between the two files stay valid. Newest first.
 Work that was never a todo item has no number.
 
+## FxmeNet-aware (2026-12-13)
+
+A `fxme::net::NetBridge` and telemetry for everything the editor reads that is
+not a parameter: the three spectrum taps, the global meters, each band's
+applied and dynamic gain and detector level, the tap rate, the channel count
+and whether the sidechain is in use. The getters read the telemetry in a
+mirror. See `doc/architecture.md`, "FxmeNet".
+
 ## First implementation (2026-10-05)
 
 The plugin described in `doc/Plugin Description.md`, built on the
