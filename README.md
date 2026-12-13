@@ -25,7 +25,8 @@ the live curve, which follows what the bands are actually doing.
   to switch its band off. Right-click a node for its menu.
 - Click a node (or a tab under the spectrum) to edit its band below: filter,
   dynamics, detection, and a meter showing the detector's level against the
-  threshold (which can be dragged there).
+  threshold (which can be dragged there). Each tab has two dots: the one
+  marked D switches the band's dynamics, the other the band itself.
 
 The lookahead and the oversampling add latency, which Dynette reports to the
 host; the dry signal is delayed to match, so the mix and the bypass stay

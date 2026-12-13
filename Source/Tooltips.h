@@ -55,6 +55,7 @@ namespace selector
 {
     inline constexpr auto bandFmt = "Band %d: click to show it below. Lit when the band is on.";
     inline constexpr auto onFmt   = "Band %d on / off.";
+    inline constexpr auto dynFmt  = "Band %d dynamics on / off.";
 }
 
 //==============================================================================

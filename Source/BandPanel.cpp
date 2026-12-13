@@ -332,20 +332,23 @@ void BandPanel::resized()
 
     meterArea = r.removeFromRight (meterWidth);
     r.removeFromRight (6);
-    const int total = r.getWidth();
-    filterArea = r.removeFromLeft (juce::roundToInt (total * 0.25f));
+    // The sections are sized from their knob rows (3, 5 and 4 knobs, plus
+    // each section's padding), so every knob gets the same width. Detection
+    // takes the few pixels the division leaves.
+    const int padding = 16;
+    const int knobW = (r.getWidth() - 2 * 6 - 3 * padding) / 12;
+    filterArea = r.removeFromLeft (3 * knobW + padding);
     r.removeFromLeft (6);
-    dynamicsArea = r.removeFromLeft (juce::roundToInt (total * 0.39f));
+    dynamicsArea = r.removeFromLeft (5 * knobW + padding);
     r.removeFromLeft (6);
     detectionArea = r;
 
     auto inner = [] (juce::Rectangle<int> a) { return a.reduced (8, 6).withTrimmedTop (titleHeight); };
 
-    auto knobRow = [] (juce::Rectangle<int> area, std::initializer_list<juce::Component*> knobs)
+    auto knobRow = [knobW] (juce::Rectangle<int> area, std::initializer_list<juce::Component*> knobs)
     {
-        const int w = area.getWidth() / (int) knobs.size();
         for (auto* k : knobs)
-            k->setBounds (area.removeFromLeft (w).reduced (2, 0));
+            k->setBounds (area.removeFromLeft (knobW).reduced (2, 0));
     };
 
     // Filter
@@ -365,12 +368,19 @@ void BandPanel::resized()
     // Dynamics
     {
         auto a = inner (dynamicsArea);
+
+        // Range sits at the right of the two header rows (it reaches up into
+        // the title's line), so the row below holds five knobs, not six.
+        auto header = dynamicsArea.reduced (8, 4).withBottom (a.getY() + 2 * rowHeight + 4);
+        rangeKnob.setBounds (header.removeFromRight (knobW).reduced (2, 0));
+
         auto row = a.removeFromTop (rowHeight);
+        row.setRight (rangeKnob.getX() - 2);
         dynToggle.setBounds (row.removeFromLeft (76));
         row.removeFromLeft (6);
         modeCombo.setBounds (row.removeFromLeft (juce::jmin (row.getWidth(), 170)));
         a.removeFromTop (4 + rowHeight + 4);
-        knobRow (a, { &thresholdKnob, &ratioKnob, &kneeKnob, &attackKnob, &releaseKnob, &rangeKnob });
+        knobRow (a, { &thresholdKnob, &ratioKnob, &kneeKnob, &attackKnob, &releaseKnob });
     }
 
     // Detection
@@ -412,6 +422,17 @@ juce::Rectangle<int> BandPanel::Selector::powerBounds (int b) const
     return t.removeFromRight (t.getHeight());
 }
 
+juce::Rectangle<int> BandPanel::Selector::dynBounds (int b) const
+{
+    const auto p = powerBounds (b);
+    return p.translated (-p.getWidth(), 0);
+}
+
+bool BandPanel::Selector::bandHasDynamics (int b) const
+{
+    return hasDynamics ((BandType) juce::jlimit (0, 4, (int) params::getBand (owner.apvts, b, ids::type)));
+}
+
 void BandPanel::Selector::paint (juce::Graphics& g)
 {
     auto& apvts = owner.apvts;
@@ -421,7 +442,7 @@ void BandPanel::Selector::paint (juce::Graphics& g)
         const bool on = params::getBand (apvts, b, ids::on) > 0.5f;
         const bool sel = b == owner.band;
         const auto type = (BandType) juce::jlimit (0, 4, (int) params::getBand (apvts, b, ids::type));
-        const bool dyn = params::getBand (apvts, b, ids::dyn) > 0.5f && hasDynamics (type);
+        const bool dyn = params::getBand (apvts, b, ids::dyn) > 0.5f;
 
         auto r = tabBounds (b).reduced (2, 2).toFloat();
         g.setColour (sel ? theme::panel.brighter (0.15f) : theme::panel);
@@ -431,12 +452,12 @@ void BandPanel::Selector::paint (juce::Graphics& g)
         g.fillRect (r.withHeight (3.0f).reduced (4.0f, 0.0f).withY (r.getBottom() - 3.0f));
 
         auto text = r.reduced (8.0f, 0.0f);
-        text.removeFromRight (r.getHeight());
+        text.removeFromRight (r.getHeight() * 2.0f - 4.0f);
         g.setColour (on ? theme::text : theme::dimText.withMultipliedAlpha (0.7f));
         g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
         g.drawText (juce::String (b + 1), text.removeFromLeft (14.0f), juce::Justification::centredLeft);
         g.setFont (juce::FontOptions (11.0f));
-        g.drawText (typeTabText (type) + (dyn ? "  dyn" : ""), text, juce::Justification::centredLeft);
+        g.drawText (typeTabText (type), text, juce::Justification::centredLeft);
 
         // On switch: a lit dot.
         auto p = powerBounds (b).toFloat().reduced (3.0f);
@@ -444,6 +465,21 @@ void BandPanel::Selector::paint (juce::Graphics& g)
         g.fillEllipse (p);
         g.setColour (c.withAlpha (on ? 1.0f : 0.5f));
         g.drawEllipse (p, 1.2f);
+
+        // Dynamics switch: a second dot marked "D", dimmed while the band is
+        // off. High- and low-pass bands have none.
+        if (hasDynamics (type))
+        {
+            auto d = dynBounds (b).toFloat().reduced (3.0f);
+            const auto lit = c.withAlpha (on ? 1.0f : 0.45f);
+            g.setColour (dyn ? lit : theme::knobBody);
+            g.fillEllipse (d);
+            g.setColour (c.withAlpha (on ? 1.0f : 0.5f));
+            g.drawEllipse (d, 1.2f);
+            g.setColour (dyn ? theme::plotBack : theme::dimText);
+            g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+            g.drawText ("D", d, juce::Justification::centred);
+        }
     }
 }
 
@@ -459,6 +495,11 @@ void BandPanel::Selector::mouseUp (const juce::MouseEvent& e)
             const bool on = params::getBand (owner.apvts, b, ids::on) > 0.5f;
             params::setBandOnce (owner.apvts, b, ids::on, on ? 0.0f : 1.0f);
         }
+        else if (bandHasDynamics (b) && dynBounds (b).contains (e.getPosition()))
+        {
+            const bool dyn = params::getBand (owner.apvts, b, ids::dyn) > 0.5f;
+            params::setBandOnce (owner.apvts, b, ids::dyn, dyn ? 0.0f : 1.0f);
+        }
 
         owner.setBand (b);
         if (owner.onBandSelected)
@@ -472,7 +513,11 @@ juce::String BandPanel::Selector::getTooltipFor (juce::Point<int> p) const
 {
     for (int b = 0; b < numBands; ++b)
         if (tabBounds (b).contains (p))
-            return juce::String::formatted (powerBounds (b).contains (p) ? tips::selector::onFmt
-                                                                         : tips::selector::bandFmt, b + 1);
+        {
+            const auto* format = powerBounds (b).contains (p) ? tips::selector::onFmt
+                               : (bandHasDynamics (b) && dynBounds (b).contains (p)) ? tips::selector::dynFmt
+                               : tips::selector::bandFmt;
+            return juce::String::formatted (format, b + 1);
+        }
     return {};
 }

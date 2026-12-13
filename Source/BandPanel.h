@@ -3,8 +3,8 @@
     BandPanel.h
 
     Under the spectrum: a selector with one tab per band (its colour, its
-    type, an on switch), and every parameter of the selected band in three
-    sections plus its meter:
+    type, on and dynamics switches), and every parameter of the selected band in
+    three sections plus its meter:
 
       Filter      on, type, slope (high- / low-pass only), freq, Q, gain
       Dynamics    dynamic on, mode, threshold, ratio, knee, attack, release,
@@ -66,6 +66,8 @@ private:
     private:
         juce::Rectangle<int> tabBounds (int b) const;
         juce::Rectangle<int> powerBounds (int b) const;
+        juce::Rectangle<int> dynBounds (int b) const;
+        bool bandHasDynamics (int b) const;
         BandPanel& owner;
     };
 
