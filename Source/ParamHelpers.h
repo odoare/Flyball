@@ -18,7 +18,7 @@
 #include <JuceHeader.h>
 #include "ParamIDs.h"
 
-namespace dynette::params
+namespace flyball::params
 {
 
 /** The suffixes of every band parameter, in declaration order. */
@@ -88,4 +88,4 @@ inline void resetBand (juce::AudioProcessorValueTreeState& apvts, int band)
         }
 }
 
-} // namespace dynette::params
+} // namespace flyball::params

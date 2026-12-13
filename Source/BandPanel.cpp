@@ -15,7 +15,7 @@
 #include "Theme.h"
 #include "Tooltips.h"
 
-using namespace dynette;
+using namespace flyball;
 
 namespace
 {
@@ -39,7 +39,7 @@ namespace
 }
 
 //==============================================================================
-BandPanel::BandPanel (DynetteAudioProcessor& p)
+BandPanel::BandPanel (FlyballAudioProcessor& p)
     : processor (p), apvts (p.getAPVTS())
 {
     addAndMakeVisible (selector);

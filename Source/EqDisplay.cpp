@@ -14,7 +14,7 @@
 #include "ParamHelpers.h"
 #include "Theme.h"
 
-using namespace dynette;
+using namespace flyball;
 
 namespace
 {
@@ -45,7 +45,7 @@ namespace
 }
 
 //==============================================================================
-EqDisplay::EqDisplay (DynetteAudioProcessor& p)
+EqDisplay::EqDisplay (FlyballAudioProcessor& p)
     : processor (p), apvts (p.getAPVTS())
 {
     for (int i = 0; i < numCurvePoints; ++i)

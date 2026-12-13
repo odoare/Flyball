@@ -14,9 +14,9 @@
 #include "Theme.h"
 #include "Tooltips.h"
 
-using namespace dynette;
+using namespace flyball;
 
-GlobalBar::GlobalBar (DynetteAudioProcessor& p)
+GlobalBar::GlobalBar (FlyballAudioProcessor& p)
     : processor (p), abBar (p.getAbComparison())
 {
     auto& apvts = p.getAPVTS();

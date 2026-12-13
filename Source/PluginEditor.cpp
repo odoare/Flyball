@@ -13,12 +13,12 @@
 #include "PluginEditor.h"
 #include "Tooltips.h"
 
-using namespace dynette;
+using namespace flyball;
 
 namespace
 {
     const char* const helpBody =
-        "Dynette is a dynamic equalizer: eight bands in series, each a bell, a "
+        "Flyball is a dynamic equalizer: eight bands in series, each a bell, a "
         "shelf or a high- / low-pass, whose gain can be static, dynamic, or both.\n\n"
         "On the spectrum:\n"
         "  drag a node: frequency (left / right) and static gain (up / down)\n"
@@ -55,7 +55,7 @@ namespace
 }
 
 //==============================================================================
-DynetteAudioProcessorEditor::DynetteAudioProcessorEditor (DynetteAudioProcessor& p)
+FlyballAudioProcessorEditor::FlyballAudioProcessorEditor (FlyballAudioProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
     laf.setAccentColour (theme::accent);
@@ -92,12 +92,13 @@ DynetteAudioProcessorEditor::DynetteAudioProcessorEditor (DynetteAudioProcessor&
     setResizeLimits (theme::minEditorWidth, theme::minEditorHeight, 2400, 1600);
     setSize (theme::defaultWidth, theme::defaultHeight);
 
-    // Dynette's icon in the top bar's free space; it and the company logo
+    // Flyball's icon in the top bar's free space; it and the company logo
     // open the splash, which then waits for a click (time to follow the link).
     topBar.setDecoration (assetImage ("icon_png"));
     topBar.onLogoClicked = [this] { splash.show (-1); };
 
-    splash.setImage (assetImage ("splash_png"));
+    splash.setImage (assetImage ("splash_jpg"));
+    splash.setBackdropColour (theme::splashBg);
     splash.setLink ("fx-mechanics.com", juce::URL ("https://fx-mechanics.com"), logoImage());
     splash.setLinkColour (theme::accent);
     addChildComponent (splash);
@@ -106,21 +107,21 @@ DynetteAudioProcessorEditor::DynetteAudioProcessorEditor (DynetteAudioProcessor&
         splash.show (3000);
 }
 
-DynetteAudioProcessorEditor::~DynetteAudioProcessorEditor()
+FlyballAudioProcessorEditor::~FlyballAudioProcessorEditor()
 {
     setLookAndFeel (nullptr);
 }
 
-void DynetteAudioProcessorEditor::selectBand (int band)
+void FlyballAudioProcessorEditor::selectBand (int band)
 {
     display.setSelectedBand (band);
     bandPanel.setBand (band);
 }
 
 //==============================================================================
-juce::Image DynetteAudioProcessorEditor::assetImage (const char* resourceName)
+juce::Image FlyballAudioProcessorEditor::assetImage (const char* resourceName)
 {
-   #if DYNETTE_HAS_BINARY_DATA
+   #if FLYBALL_HAS_BINARY_DATA
     int size = 0;
     if (const char* data = BinaryData::getNamedResource (resourceName, size))
         return juce::ImageCache::getFromMemory (data, size);
@@ -130,18 +131,18 @@ juce::Image DynetteAudioProcessorEditor::assetImage (const char* resourceName)
     return {};
 }
 
-juce::Image DynetteAudioProcessorEditor::logoImage()
+juce::Image FlyballAudioProcessorEditor::logoImage()
 {
     return assetImage ("logo686_png");
 }
 
 //==============================================================================
-void DynetteAudioProcessorEditor::paint (juce::Graphics& g)
+void FlyballAudioProcessorEditor::paint (juce::Graphics& g)
 {
     theme::paintBackground (g, getLocalBounds().toFloat());
 }
 
-void DynetteAudioProcessorEditor::resized()
+void FlyballAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
     topBar.setBounds (area.removeFromTop (theme::topBarHeight));

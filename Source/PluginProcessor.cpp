@@ -13,7 +13,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-using namespace dynette;
+using namespace flyball;
 
 namespace
 {
@@ -92,18 +92,18 @@ namespace
 }
 
 //==============================================================================
-DynetteAudioProcessor::DynetteAudioProcessor()
+FlyballAudioProcessor::FlyballAudioProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",     juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output",    juce::AudioChannelSet::stereo(), true)
                           .withInput  ("Sidechain", juce::AudioChannelSet::stereo(), false)),
       apvts (*this, nullptr, "Parameters", createParameterLayout()),
-     #if DYNETTE_HAS_BINARY_DATA
-      presetManager (apvts, fxme::PresetManager::getVendorPresetDirectory ("Dynette"),
+     #if FLYBALL_HAS_BINARY_DATA
+      presetManager (apvts, fxme::PresetManager::getVendorPresetDirectory ("Flyball"),
                      BinaryData::namedResourceList, BinaryData::namedResourceListSize,
                      BinaryData::getNamedResource)
      #else
-      presetManager (apvts, fxme::PresetManager::getVendorPresetDirectory ("Dynette"))
+      presetManager (apvts, fxme::PresetManager::getVendorPresetDirectory ("Flyball"))
      #endif
 {
     inGainParam    = apvts.getRawParameterValue (ids::inGain);
@@ -143,13 +143,13 @@ DynetteAudioProcessor::DynetteAudioProcessor()
     startTimerHz (10);
 }
 
-DynetteAudioProcessor::~DynetteAudioProcessor()
+FlyballAudioProcessor::~FlyballAudioProcessor()
 {
     stopTimer();
 }
 
 //==============================================================================
-juce::AudioProcessorValueTreeState::ParameterLayout DynetteAudioProcessor::createParameterLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout FlyballAudioProcessor::createParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
@@ -210,7 +210,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout DynetteAudioProcessor::creat
     return layout;
 }
 
-void DynetteAudioProcessor::resetParametersToDefaults()
+void FlyballAudioProcessor::resetParametersToDefaults()
 {
     for (auto* p : getParameters())
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
@@ -218,7 +218,7 @@ void DynetteAudioProcessor::resetParametersToDefaults()
 }
 
 //==============================================================================
-bool DynetteAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool FlyballAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto in = layouts.getMainInputChannelSet(), out = layouts.getMainOutputChannelSet();
     if (in != out)
@@ -235,7 +235,7 @@ bool DynetteAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) 
     return true;
 }
 
-void DynetteAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void FlyballAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     baseRate = sampleRate > 0.0 ? sampleRate : 48000.0;
     preparedBlock = juce::jmax (16, samplesPerBlock);
@@ -282,7 +282,7 @@ void DynetteAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
     setLatencySamples (pendingLatency.load());
 }
 
-void DynetteAudioProcessor::updateConfiguration() noexcept
+void FlyballAudioProcessor::updateConfiguration() noexcept
 {
     const int os = juce::jlimit (0, 2, (int) osParam->load());
     const int lookahead = juce::roundToInt (lookaheadParam->load() * 0.001 * baseRate);
@@ -309,14 +309,14 @@ void DynetteAudioProcessor::updateConfiguration() noexcept
     pendingLatency.store (dryDelaySamples);
 }
 
-void DynetteAudioProcessor::timerCallback()
+void FlyballAudioProcessor::timerCallback()
 {
     const int latency = pendingLatency.load();
     if (latency != getLatencySamples())
         setLatencySamples (latency);
 }
 
-BandSettings DynetteAudioProcessor::readBand (int band) const noexcept
+BandSettings FlyballAudioProcessor::readBand (int band) const noexcept
 {
     const auto& p = bandParams[(size_t) band];
     BandSettings s;
@@ -348,7 +348,7 @@ BandSettings DynetteAudioProcessor::readBand (int band) const noexcept
 }
 
 //==============================================================================
-void DynetteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void FlyballAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     midi.clear();
@@ -393,7 +393,7 @@ void DynetteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     }
 }
 
-void DynetteAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int start, int n,
+void FlyballAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int start, int n,
                                           const float* const* sidechain, int scChannels)
 {
     const int numCh = mainChannels.load();
@@ -494,19 +494,19 @@ void DynetteAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int 
 }
 
 //==============================================================================
-juce::AudioProcessorEditor* DynetteAudioProcessor::createEditor()
+juce::AudioProcessorEditor* FlyballAudioProcessor::createEditor()
 {
-    return new DynetteAudioProcessorEditor (*this);
+    return new FlyballAudioProcessorEditor (*this);
 }
 
-void DynetteAudioProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void FlyballAudioProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     hostBypassed.store (true);
     processBlock (buffer, midi);
     hostBypassed.store (false);
 }
 
-void DynetteAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+void FlyballAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     if (auto xml = state.createXml())
@@ -518,7 +518,7 @@ void DynetteAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     }
 }
 
-void DynetteAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+void FlyballAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
@@ -540,5 +540,5 @@ void DynetteAudioProcessor::setStateInformation (const void* data, int sizeInByt
 //==============================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new DynetteAudioProcessor();
+    return new FlyballAudioProcessor();
 }

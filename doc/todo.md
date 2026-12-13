@@ -1,4 +1,4 @@
-# Dynette: to do
+# Flyball: to do
 
 Known, scoped work. Each item gives its priority and where the code lives.
 Done items move to `doc/done.md` with their numbers, so references stay valid.
@@ -7,7 +7,7 @@ Items touching `../FxmeTools` are edits to the shared library: keep its API
 backward-compatible, add a core test for DSP, and record anything a consumer
 can observe in `../FxmeTools/doc/api-changes.md`.
 
-**Parameters and saved state.** Dynette has not been released, so the state is
+**Parameters and saved state.** Flyball has not been released, so the state is
 version 1 and nothing needs migrating yet. Parameter IDs and the order of the
 choice lists are part of the state from the first release on. Factory presets
 only list the parameters that matter (the rest load at their defaults), so
@@ -16,14 +16,14 @@ adding a parameter does not require re-saving them.
 ## First build and checks
 
 1. **First build and host test** (high). Build the VST3 and the standalone,
-   run `DynetteEngineTests` (`-DDYNETTE_BUILD_TESTS=ON`), then check in a
+   run `FlyballEngineTests` (`-DFLYBALL_BUILD_TESTS=ON`), then check in a
    host: the curves follow the nodes, the live curve and the ghost nodes move
    with the ballistics, a gain crossing 0 dB does not click, the reported
    latency matches (lookahead, oversampling), bypass and mix are aligned, A/B,
    presets, session save / restore, mono and stereo layouts, a sidechain.
    Only the core and engine tests and a syntax-only compile have run so far.
 2. **AU and Logic** (high, before a release). Run the `au-logic-audit` skill
-   and `auval -v aufx DYNT FXME`; check the sidechain bus appears in Logic.
+   and `auval -v aufx FLYB FXME`; check the sidechain bus appears in Logic.
 3. **Tune the factory presets by ear** (medium). `Source/Assets/*.xml`. They
    are starting points written from the parameter values, not from listening.
 

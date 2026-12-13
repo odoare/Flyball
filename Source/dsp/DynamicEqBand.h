@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     DynamicEqBand.h
 
-    One band of Dynette: a parametric section whose gain is static, dynamic,
+    One band of Flyball: a parametric section whose gain is static, dynamic,
     or both, with its own level detector. JUCE-free (it uses FxmeCore only),
     so it is tested offline (tests/EngineTests.cpp).
 
@@ -59,7 +59,7 @@
 #include <atomic>
 #include <cmath>
 
-namespace dynette
+namespace flyball
 {
 
 /** Stored as choice indices: the order is part of the saved state. */
@@ -475,4 +475,4 @@ private:
     std::atomic<float> publishedLevel { fxme::LevelDetector::floorDb };
 };
 
-} // namespace dynette
+} // namespace flyball

@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────────────────
-# Dependencies.cmake — Dynette's pinned dependencies.
+# Dependencies.cmake — Flyball's pinned dependencies.
 #
 # Included after project() by the root CMakeLists.txt. Resolution (sibling
 # clone next to this repo, or the pinned commit fetched into build/_deps) is

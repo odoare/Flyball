@@ -2,9 +2,9 @@
   ------------------------------------------------------------------------------
     AppSettings.h
 
-    Small machine-wide settings shared by every Dynette instance (and the
+    Small machine-wide settings shared by every Flyball instance (and the
     standalone app), persisted in a JUCE PropertiesFile under the user's
-    application-data folder (FX-Mechanics/Dynette.settings: ~/.config on
+    application-data folder (FX-Mechanics/Flyball.settings: ~/.config on
     Linux, ~/Library/Application Support on macOS, %APPDATA% on Windows).
     Currently just whether the hover help is shown.
 
@@ -22,7 +22,7 @@
 
 #include <JuceHeader.h>
 
-namespace dynette
+namespace flyball
 {
 
 /** Process-wide application settings (one shared file on disk). */
@@ -32,7 +32,7 @@ inline juce::ApplicationProperties& appProperties()
     static const bool inited = []
     {
         juce::PropertiesFile::Options o;
-        o.applicationName     = "Dynette";
+        o.applicationName     = "Flyball";
         o.filenameSuffix      = "settings";
        #if JUCE_LINUX || JUCE_BSD
         o.folderName          = ".config/FX-Mechanics";   // JUCE puts it under ~ itself on Linux
@@ -63,4 +63,4 @@ inline void setUiTooltips (bool on)
     }
 }
 
-} // namespace dynette
+} // namespace flyball

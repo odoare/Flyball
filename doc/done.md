@@ -1,4 +1,4 @@
-# Dynette: done
+# Flyball: done
 
 Items from `doc/todo.md` that have been implemented, moved here with their
 original numbers so references between the two files stay valid. Newest first.
@@ -37,7 +37,7 @@ that fails on a missing slice).
 
 Checked: the FxmeTools core suite (16 programs, including the new one, 42
 checks: the cut / boost mirrors, the 0 dB crossing click test, the gain
-computer, the ballistics at 44.1 and 192 kHz), Dynette's engine tests (9
+computer, the ballistics at 44.1 and 192 kHz), Flyball's engine tests (9
 checks against closed-form values), the CMake configure, and a syntax-only
 compile of every plugin source with JUCE's recommended warnings. Not yet
 built or run in a host: `doc/todo.md` item 1.

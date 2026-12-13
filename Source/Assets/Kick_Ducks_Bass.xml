@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Dynette factory preset. Parameters left out load at their default. -->
+<!-- Flyball factory preset. Parameters left out load at their default. -->
 <Parameters presetName="Kick Ducks Bass">
   <PARAM id="b2_on" value="1"/>
   <PARAM id="b2_type" value="0"/>

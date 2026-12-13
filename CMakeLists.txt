@@ -16,7 +16,7 @@ if(APPLE)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Target architectures")
 endif()
 
-project(Dynette VERSION 0.1.0 LANGUAGES C CXX)
+project(Flyball VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,19 +25,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # otherwise the commits pinned in cmake/Dependencies.cmake. FxmeTools.cmake
 # registers the JUCE module and adds FxmeCore, the JUCE-free half (the
 # Regalia-Mitra sections, the gain computer, the spectrum analyser), as a
-# second include root for the same <FxmeTools/...> spelling. Dynette compiles
+# second include root for the same <FxmeTools/...> spelling. Flyball compiles
 # none of the WDL convolution sources, so it links the two targets directly
 # rather than through fxmetools_attach().
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Dependencies.cmake)
 
-juce_add_plugin(Dynette
+juce_add_plugin(Flyball
     COMPANY_NAME                "FX-Mechanics"
     COMPANY_WEBSITE             "www.fx-mechanics.com"
     PLUGIN_MANUFACTURER_CODE    FXME
-    PLUGIN_CODE                 DYNT
+    PLUGIN_CODE                 FLYB
     FORMATS                     AU VST3 Standalone
     COPY_PLUGIN_AFTER_BUILD     FALSE
-    PRODUCT_NAME                "Dynette"
+    PRODUCT_NAME                "Flyball"
     DESCRIPTION                 "FX-Mechanics dynamic equalizer"
     IS_SYNTH                    FALSE
     NEEDS_MIDI_INPUT            FALSE
@@ -46,17 +46,17 @@ juce_add_plugin(Dynette
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES             Fx EQ Dynamics
     AU_MAIN_TYPE                kAudioUnitType_Effect
-    BUNDLE_ID                   "com.FXMechanics.Dynette"
+    BUNDLE_ID                   "com.FXMechanics.Flyball"
 )
 
 # Source files are discovered recursively so adding a new component does not
 # require editing this file. Re-run the CMake configure after adding files.
-file(GLOB_RECURSE DYNETTE_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE FLYBALL_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/*.h
 )
-target_sources(Dynette PRIVATE ${DYNETTE_SOURCES})
-target_include_directories(Dynette PRIVATE
+target_sources(Flyball PRIVATE ${FLYBALL_SOURCES})
+target_include_directories(Flyball PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Source
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/dsp)
 
@@ -64,24 +64,24 @@ target_include_directories(Dynette PRIVATE
 # every embedded "*_xml" resource whose root tag matches the APVTS state type
 # ("Parameters") and ignores the rest. Binary-data names come from file names
 # only: keep them distinct.
-file(GLOB DYNETTE_ASSETS CONFIGURE_DEPENDS
+file(GLOB FLYBALL_ASSETS CONFIGURE_DEPENDS
                          ${CMAKE_CURRENT_SOURCE_DIR}/Source/Assets/*.png
                          ${CMAKE_CURRENT_SOURCE_DIR}/Source/Assets/*.jpg
                          ${CMAKE_CURRENT_SOURCE_DIR}/Source/Assets/*.xml)
-if(DYNETTE_ASSETS)
-    juce_add_binary_data(DynetteBinaryData SOURCES ${DYNETTE_ASSETS})
-    set_target_properties(DynetteBinaryData PROPERTIES
+if(FLYBALL_ASSETS)
+    juce_add_binary_data(FlyballBinaryData SOURCES ${FLYBALL_ASSETS})
+    set_target_properties(FlyballBinaryData PROPERTIES
         POSITION_INDEPENDENT_CODE TRUE
         INTERPROCEDURAL_OPTIMIZATION OFF)
-    target_link_libraries(Dynette PRIVATE DynetteBinaryData)
-    target_compile_definitions(Dynette PRIVATE DYNETTE_HAS_BINARY_DATA=1)
+    target_link_libraries(Flyball PRIVATE FlyballBinaryData)
+    target_compile_definitions(Flyball PRIVATE FLYBALL_HAS_BINARY_DATA=1)
 else()
-    target_compile_definitions(Dynette PRIVATE DYNETTE_HAS_BINARY_DATA=0)
+    target_compile_definitions(Flyball PRIVATE FLYBALL_HAS_BINARY_DATA=0)
 endif()
 
-juce_generate_juce_header(Dynette)
+juce_generate_juce_header(Flyball)
 
-target_compile_definitions(Dynette
+target_compile_definitions(Flyball
     PUBLIC
         JUCE_STRICT_REFCOUNTEDPOINTER=1
         JUCE_VST3_CAN_REPLACE_VST2=0
@@ -90,7 +90,7 @@ target_compile_definitions(Dynette
         JUCE_DISPLAY_SPLASH_SCREEN=0
 )
 
-target_link_libraries(Dynette
+target_link_libraries(Flyball
     PRIVATE
         FxmeTools
         FxmeCore
@@ -114,10 +114,10 @@ target_link_libraries(Dynette
 )
 
 # The plugin's own DSP (the band and the engine, JUCE-free) against FxmeCore
-# alone, offline: -DDYNETTE_BUILD_TESTS=ON, target DynetteEngineTests.
-option(DYNETTE_BUILD_TESTS "Build Dynette's headless engine tests" OFF)
-if(DYNETTE_BUILD_TESTS)
-    add_executable(DynetteEngineTests tests/EngineTests.cpp)
-    target_include_directories(DynetteEngineTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source/dsp)
-    target_link_libraries(DynetteEngineTests PRIVATE FxmeCore)
+# alone, offline: -DFLYBALL_BUILD_TESTS=ON, target FlyballEngineTests.
+option(FLYBALL_BUILD_TESTS "Build Flyball's headless engine tests" OFF)
+if(FLYBALL_BUILD_TESTS)
+    add_executable(FlyballEngineTests tests/EngineTests.cpp)
+    target_include_directories(FlyballEngineTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source/dsp)
+    target_link_libraries(FlyballEngineTests PRIVATE FxmeCore)
 endif()

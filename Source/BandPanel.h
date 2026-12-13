@@ -38,7 +38,7 @@ class BandPanel : public juce::Component,
                   private juce::Timer
 {
 public:
-    explicit BandPanel (DynetteAudioProcessor&);
+    explicit BandPanel (FlyballAudioProcessor&);
     ~BandPanel() override;
 
     void setBand (int band);
@@ -79,7 +79,7 @@ private:
     void setUpCombo (juce::ComboBox&, const juce::StringArray& items, const char* tip);
     void setUpToggle (fxme::AccentToggle&, const juce::String& text, const char* tip);
 
-    DynetteAudioProcessor& processor;
+    FlyballAudioProcessor& processor;
     juce::AudioProcessorValueTreeState& apvts;
     int band = 0;
 

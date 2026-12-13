@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     PluginProcessor.h
 
-    Dynette: a multi-band dynamic equalizer.
+    Flyball: a multi-band dynamic equalizer.
 
     numBands parametric bands in series, each static, dynamic or both, with a
     per-band level detector (peak / RMS, feedforward / feedback blend, L / R /
@@ -40,12 +40,12 @@
 #include <utility>
 
 //==============================================================================
-class DynetteAudioProcessor : public juce::AudioProcessor,
+class FlyballAudioProcessor : public juce::AudioProcessor,
                               private juce::Timer
 {
 public:
-    DynetteAudioProcessor();
-    ~DynetteAudioProcessor() override;
+    FlyballAudioProcessor();
+    ~FlyballAudioProcessor() override;
 
     //==========================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
@@ -143,7 +143,7 @@ private:
                           *listen = nullptr, *channels = nullptr;
     };
 
-    dynette::BandSettings readBand (int band) const noexcept;
+    flyball::BandSettings readBand (int band) const noexcept;
 
     /** Follows the oversampling and lookahead parameters (audio thread):
         re-rates the engine, moves the delays, and posts the new latency. */
@@ -190,13 +190,13 @@ private:
     std::atomic<bool> hostBypassed { false };
     bool splashShown = false;
 
-    std::array<BandParams, dynette::numBands> bandParams;
+    std::array<BandParams, flyball::numBands> bandParams;
     std::atomic<float>* inGainParam = nullptr, *outGainParam = nullptr, *mixParam = nullptr,
                       *lookaheadParam = nullptr, *osParam = nullptr, *bypassValue = nullptr;
     juce::AudioParameterBool* bypassParam = nullptr;
 
     // Audio thread
-    dynette::DynamicEqEngine engine;
+    flyball::DynamicEqEngine engine;
     std::array<std::unique_ptr<juce::dsp::Oversampling<float>>, 2> oversamplers, scOversamplers;
     double baseRate = 48000.0;
     int preparedBlock = 512;
@@ -219,5 +219,5 @@ private:
     std::atomic<bool> sidechainConnected { false }, sidechainUsed { false };
     std::array<Meter, 2> inMeter, outMeter;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DynetteAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FlyballAudioProcessor)
 };

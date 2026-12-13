@@ -46,7 +46,7 @@ class EqDisplay : public juce::Component,
                   private juce::Timer
 {
 public:
-    explicit EqDisplay (DynetteAudioProcessor&);
+    explicit EqDisplay (FlyballAudioProcessor&);
     ~EqDisplay() override;
 
     /** The band whose node is highlighted (and whose panel is shown). */
@@ -77,8 +77,8 @@ private:
     struct BandView
     {
         bool on = false, dynamic = false;
-        dynette::BandType type = dynette::BandType::bell;
-        dynette::ChannelMode channels = dynette::ChannelMode::stereo;
+        flyball::BandType type = flyball::BandType::bell;
+        flyball::ChannelMode channels = flyball::ChannelMode::stereo;
         fxme::DynamicsMode mode = fxme::DynamicsMode::compress;
         float freq = 1000.0f, q = 1.0f, gainDb = 0.0f, rangeDb = 0.0f, thresholdDb = 0.0f;
         int slope = 0;
@@ -128,15 +128,15 @@ private:
     // Editing
     void showBandMenu (int band);
     void createBandAt (juce::Point<float>);
-    juce::String bandId (int band, const char* suffix) const { return dynette::bandParamId (band, suffix); }
+    juce::String bandId (int band, const char* suffix) const { return flyball::bandParamId (band, suffix); }
 
-    DynetteAudioProcessor& processor;
+    FlyballAudioProcessor& processor;
     juce::AudioProcessorValueTreeState& apvts;
 
-    std::array<BandView, dynette::numBands> bands;
+    std::array<BandView, flyball::numBands> bands;
     std::array<float, (size_t) numCurvePoints> curveFreqs {};
     CurveArray staticCurve {}, liveCurve {};
-    std::array<CurveArray, dynette::numBands> zoneLo {}, zoneHi {};
+    std::array<CurveArray, flyball::numBands> zoneLo {}, zoneHi {};
 
     fxme::SpectrumAnalyzer inAnalyzer, outAnalyzer, scAnalyzer;
     SpecArray inDb {}, outDb {}, scDb {}, inHold {}, outHold {};

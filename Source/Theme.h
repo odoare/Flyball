@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     Theme.h
 
-    Dynette's colour scheme and control styling: everything that decides how
+    Flyball's colour scheme and control styling: everything that decides how
     the plugin looks lives here, not as literals scattered through the
     components.
 
@@ -24,9 +24,9 @@
 #include <JuceHeader.h>
 #include "ParamIDs.h"
 
-namespace dynette::theme
+namespace flyball::theme
 {
-    inline const juce::String displayName { "Dynette" };
+    inline const juce::String displayName { "Flyball" };
 
     inline const juce::Colour accent     { 0xffffb347 };   // warm amber
 
@@ -38,6 +38,7 @@ namespace dynette::theme
     inline const juce::Colour gridZero   { 0x90787090 };
     inline const juce::Colour text       { 0xffe6e2ec };
     inline const juce::Colour dimText    { 0xff9c96aa };
+    inline const juce::Colour splashBg   { 0xff131219 };   // splash.jpg's own background
     inline const juce::Colour topBarBg   { 0xff0e0c12 };
     inline const juce::Colour knobBody   { 0xff2a2733 };
 
@@ -104,4 +105,4 @@ namespace dynette::theme
     inline constexpr int defaultWidth    = 1200;
     inline constexpr int defaultHeight   = 800;
 
-} // namespace dynette::theme
+} // namespace flyball::theme

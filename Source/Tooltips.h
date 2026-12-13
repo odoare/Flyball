@@ -17,7 +17,7 @@
 
 #pragma once
 
-namespace dynette::tips
+namespace flyball::tips
 {
 
 //==============================================================================
@@ -113,4 +113,4 @@ namespace detection
                                       "the mid or the side (stereo only).";
 }
 
-} // namespace dynette::tips
+} // namespace flyball::tips

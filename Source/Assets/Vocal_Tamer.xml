@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Dynette factory preset. Parameters left out load at their default. -->
+<!-- Flyball factory preset. Parameters left out load at their default. -->
 <Parameters presetName="Vocal Tamer">
   <PARAM id="b1_on" value="1"/>
   <PARAM id="b1_type" value="3"/>

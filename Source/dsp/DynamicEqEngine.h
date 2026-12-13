@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     DynamicEqEngine.h
 
-    Dynette's processing at the (possibly oversampled) working rate: the
+    Flyball's processing at the (possibly oversampled) working rate: the
     lookahead delay on the main path, the numBands bands in series, and the
     listen bus. JUCE-free, like the band.
 
@@ -39,7 +39,7 @@
 #include <array>
 #include <vector>
 
-namespace dynette
+namespace flyball
 {
 
 /** The number of bands. Everything else (parameters, GUI, presets) loops
@@ -158,4 +158,4 @@ private:
     int delaySize = 1, writePos = 0, lookahead = 0;
 };
 
-} // namespace dynette
+} // namespace flyball

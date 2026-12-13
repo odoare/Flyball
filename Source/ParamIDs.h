@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     ParamIDs.h
 
-    Every APVTS parameter of Dynette: identifiers, ranges, defaults, choice
+    Every APVTS parameter of Flyball: identifiers, ranges, defaults, choice
     lists and the text they display, in one place.
 
     Band parameters are "b<n>_<suffix>" with n from 1 to numBands (b1_freq,
@@ -10,7 +10,7 @@
     state: never renumber a band, rename a suffix, or reorder a choice list
     (choices are stored as indices; extend them at the tail only).
 
-    The band count itself is dynette::numBands (dsp/DynamicEqEngine.h).
+    The band count itself is flyball::numBands (dsp/DynamicEqEngine.h).
 
     Author: Olivier Doaré, github.com/odoare
     (c) 2026 Olivier Doaré
@@ -23,7 +23,7 @@
 #include <JuceHeader.h>
 #include "dsp/DynamicEqEngine.h"
 
-namespace dynette
+namespace flyball
 {
 
 namespace ids
@@ -183,4 +183,4 @@ inline juce::String ratioText (float r)
                                   : juce::String (r, r < 10.0f ? 1 : 0) + ":1";
 }
 
-} // namespace dynette
+} // namespace flyball

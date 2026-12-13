@@ -22,7 +22,7 @@ class GlobalBar : public juce::Component,
                   private juce::Timer
 {
 public:
-    explicit GlobalBar (DynetteAudioProcessor&);
+    explicit GlobalBar (FlyballAudioProcessor&);
     ~GlobalBar() override;
 
     void paint (juce::Graphics&) override;
@@ -31,7 +31,7 @@ public:
 private:
     void timerCallback() override;
 
-    DynetteAudioProcessor& processor;
+    FlyballAudioProcessor& processor;
 
     fxme::FxmeSlider inKnob, outKnob, mixKnob, lookaheadKnob;
     fxme::StereoLevelMeter inMeter, outMeter;

@@ -2,7 +2,7 @@
   ------------------------------------------------------------------------------
     EngineTests.cpp
 
-    Dynette's engine (DynamicEqEngine + DynamicEqBand) offline, against
+    Flyball's engine (DynamicEqEngine + DynamicEqBand) offline, against
     FxmeCore alone:
 
       1. Every band off: the signal passes untouched.
@@ -22,7 +22,7 @@
       9. Listen: the output is the detector signal (the band-pass of the
          input), not the chain.
 
-    Build with -DDYNETTE_BUILD_TESTS=ON, run DynetteEngineTests. Exit code 0
+    Build with -DFLYBALL_BUILD_TESTS=ON, run FlyballEngineTests. Exit code 0
     when everything passes.
 
     Author: Olivier Doaré, github.com/odoare
@@ -58,7 +58,7 @@ namespace
 
     /** Runs `seconds` of a tone (amplitudes aL, aR) through the engine, with
         an optional sidechain tone, in blocks of 256. */
-    Run run (dynette::DynamicEqEngine& e, double hz, float aL, float aR, double seconds,
+    Run run (flyball::DynamicEqEngine& e, double hz, float aL, float aR, double seconds,
              float scAmp = 0.0f, bool withSidechain = false)
     {
         const int total = (int) (seconds * sr), block = 256;
@@ -94,18 +94,18 @@ namespace
         return std::sqrt (2.0 * s / n);
     }
 
-    void initEngine (dynette::DynamicEqEngine& e)
+    void initEngine (flyball::DynamicEqEngine& e)
     {
         e.prepare (sr, 2, 1024);
-        for (int b = 0; b < dynette::numBands; ++b)
+        for (int b = 0; b < flyball::numBands; ++b)
             e.setBandSettings (b, {});
     }
 
-    dynette::BandSettings compressor1k()
+    flyball::BandSettings compressor1k()
     {
-        dynette::BandSettings s;
+        flyball::BandSettings s;
         s.enabled = true;
-        s.type = dynette::BandType::bell;
+        s.type = flyball::BandType::bell;
         s.freqHz = 1000.0f;
         s.q = 1.0f;
         s.dynamic = true;
@@ -126,12 +126,12 @@ namespace
 
 int main()
 {
-    std::printf ("Dynette engine\n");
+    std::printf ("Flyball engine\n");
     char what[256];
 
     // 1. all off
     {
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         auto out = run (e, 440.0, 0.5f, 0.25f, 0.2);
         double worst = 0.0;
@@ -146,9 +146,9 @@ int main()
 
     // 2. static bell
     {
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
-        dynette::BandSettings s;
+        flyball::BandSettings s;
         s.enabled = true;
         s.freqHz = 1000.0f;
         s.q = 2.0f;
@@ -164,7 +164,7 @@ int main()
     double ffGain = 0.0;
     {
         const float amp = (float) std::pow (10.0, -10.0 / 20.0);   // RMS -13 dBFS
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setBandSettings (0, compressor1k());
         auto out = run (e, 1000.0, amp, amp, 1.0);
@@ -174,7 +174,7 @@ int main()
 
         auto fb = compressor1k();
         fb.blend = 1.0f;
-        dynette::DynamicEqEngine e2;
+        flyball::DynamicEqEngine e2;
         initEngine (e2);
         e2.setBandSettings (0, fb);
         auto out2 = run (e2, 1000.0, amp, amp, 1.0);
@@ -193,7 +193,7 @@ int main()
         s.ratio = 20.0f;
         s.rangeDb = 6.0f;
         s.blend = 1.0f;
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setBandSettings (0, s);
         const float amp = 0.05f;
@@ -208,16 +208,16 @@ int main()
 
     // 6. mid band
     {
-        dynette::BandSettings s;
+        flyball::BandSettings s;
         s.enabled = true;
         s.freqHz = 1000.0f;
         s.gainDb = 9.0f;
-        s.channels = dynette::ChannelMode::mid;
-        dynette::DynamicEqEngine e;
+        s.channels = flyball::ChannelMode::mid;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setBandSettings (0, s);
         auto side = run (e, 1000.0, 0.2f, -0.2f, 0.5);
-        dynette::DynamicEqEngine e2;
+        flyball::DynamicEqEngine e2;
         initEngine (e2);
         e2.setBandSettings (0, s);
         auto mid = run (e2, 1000.0, 0.2f, 0.2f, 0.5);
@@ -231,7 +231,7 @@ int main()
         auto s = compressor1k();
         s.externalSidechain = true;
         s.blend = 1.0f;          // forced to 0 by the sidechain
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setBandSettings (0, s);
         const float amp = 0.01f;   // -40 dBFS: under the threshold on its own
@@ -243,7 +243,7 @@ int main()
 
     // 8. lookahead
     {
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setLookahead (100);
         std::vector<float> l (400, 0.0f), r (400, 0.0f);
@@ -260,11 +260,11 @@ int main()
         s.dynamic = false;
         s.listen = true;
         s.q = 4.0f;
-        dynette::DynamicEqEngine e;
+        flyball::DynamicEqEngine e;
         initEngine (e);
         e.setBandSettings (0, s);
         auto at = run (e, 1000.0, 0.3f, 0.3f, 0.5);
-        dynette::DynamicEqEngine e2;
+        flyball::DynamicEqEngine e2;
         initEngine (e2);
         e2.setBandSettings (0, s);
         auto off = run (e2, 4000.0, 0.3f, 0.3f, 0.5);

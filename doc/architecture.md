@@ -1,6 +1,6 @@
-# Dynette architecture
+# Flyball architecture
 
-Dynette is an FX-Mechanics JUCE audio effect: a multi-band dynamic
+Flyball is an FX-Mechanics JUCE audio effect: a multi-band dynamic
 equalizer. Each of its eight bands is a parametric section (bell, low or high
 shelf, high- or low-pass) whose gain can be static, dynamic, or both. The
 dynamic gain comes from a per-band level detector with every option exposed:
@@ -27,7 +27,7 @@ What has been verified:
   42 checks, among them the cut / boost mirror and the explicit 0 dB crossing
   click test the specification asks for), and the whole core suite (16 test
   programs) still passing;
-- Dynette's own engine (`tests/EngineTests.cpp`, 9 checks: transparency,
+- Flyball's own engine (`tests/EngineTests.cpp`, 9 checks: transparency,
   static gain, feedforward and feedback compression against their closed-form
   values, the upward feedback loop bounded by its range, mid / side separation,
   external sidechain, lookahead, listen);
@@ -74,7 +74,7 @@ and make it pump), one sample late, which is what closes the loop.
 ## Where the code lives
 
 FxmeTools is two halves (see `../FxmeTools/CLAUDE.md`). New code added for
-Dynette went to FxmeTools wherever it is not specific to this plugin.
+Flyball went to FxmeTools wherever it is not specific to this plugin.
 
 | File | Half | What |
 |---|---|---|
@@ -86,17 +86,17 @@ Dynette went to FxmeTools wherever it is not specific to this plugin.
 | `../FxmeTools/FxmeTools/components/StereoLevelMeter.h` | FxmeTools module (new) | Compact 1 or 2 channel RMS + peak-hold meter. |
 | `../FxmeTools/FxmeTools/presets/AbComparison.h` | FxmeTools module (new) | Two slots of the APVTS state, A and B. |
 | `../FxmeTools/FxmeTools/components/AbCompareBar.h` | FxmeTools module (new) | Its widget: A, B, copy. |
-| `Source/dsp/DynamicEqBand.h` | Dynette (JUCE-free) | One band: channel domain, detector chain, gain, section, enable crossfade, GUI atomics. |
-| `Source/dsp/DynamicEqEngine.h` | Dynette (JUCE-free) | The bands in series, the lookahead delay, the listen bus; `numBands`. |
-| `Source/PluginProcessor.*` | Dynette | APVTS, presets, A/B, oversampling, gains, dry path, bypass, meters, spectrum taps, latency reporting. |
-| `Source/ParamIDs.h` | Dynette | Every parameter ID, range, default, choice list and display text. |
-| `Source/ParamHelpers.h` | Dynette | Setting parameters from the GUI through the host, inside gestures. |
-| `Source/EqDisplay.*` | Dynette | The spectrum and curves view with the nodes. |
-| `Source/BandPanel.*` | Dynette | The band selector and the selected band's controls and meter. |
-| `Source/GlobalBar.*` | Dynette | The global controls: a column right of the spectrum. |
-| `Source/PluginEditor.*` | Dynette | The window: top bar, the three panes, splash, tooltips. |
-| `Source/Theme.h`, `Tooltips.h`, `AppSettings.h` | Dynette | Look, every hover string, the machine-wide "?" setting. |
-| `tests/EngineTests.cpp` | Dynette | Offline engine tests (FxmeCore only). |
+| `Source/dsp/DynamicEqBand.h` | Flyball (JUCE-free) | One band: channel domain, detector chain, gain, section, enable crossfade, GUI atomics. |
+| `Source/dsp/DynamicEqEngine.h` | Flyball (JUCE-free) | The bands in series, the lookahead delay, the listen bus; `numBands`. |
+| `Source/PluginProcessor.*` | Flyball | APVTS, presets, A/B, oversampling, gains, dry path, bypass, meters, spectrum taps, latency reporting. |
+| `Source/ParamIDs.h` | Flyball | Every parameter ID, range, default, choice list and display text. |
+| `Source/ParamHelpers.h` | Flyball | Setting parameters from the GUI through the host, inside gestures. |
+| `Source/EqDisplay.*` | Flyball | The spectrum and curves view with the nodes. |
+| `Source/BandPanel.*` | Flyball | The band selector and the selected band's controls and meter. |
+| `Source/GlobalBar.*` | Flyball | The global controls: a column right of the spectrum. |
+| `Source/PluginEditor.*` | Flyball | The window: top bar, the three panes, splash, tooltips. |
+| `Source/Theme.h`, `Tooltips.h`, `AppSettings.h` | Flyball | Look, every hover string, the machine-wide "?" setting. |
+| `tests/EngineTests.cpp` | Flyball | Offline engine tests (FxmeCore only). |
 
 The band and the engine are JUCE-free but stay in `Source/`: they are the
 plugin's own composition of the core pieces (its parameter semantics, its
@@ -266,7 +266,7 @@ and the order of every choice list, is part of the saved state.
 | `listen` | bool | off |
 | `chan` | Stereo, Left, Right, Mid, Side | Stereo |
 
-The band count is `dynette::numBands` (`Source/dsp/DynamicEqEngine.h`).
+The band count is `flyball::numBands` (`Source/dsp/DynamicEqEngine.h`).
 Parameters, the GUI and the engine loop over it; only `defaultBandFreq` and
 the eight band colours in `Theme.h` list per-band values, and both fall back
 sensibly past eight. Raising the count is state-compatible.
@@ -297,7 +297,7 @@ sensibly past eight. Raising the count is state-compatible.
   band) are kept outside the APVTS state on purpose: in it, every click on a
   badge would mark the current preset as modified, and presets would carry
   them.
-- Global presets: `fxme::PresetManager` on `FX-Mechanics/Dynette/Presets`,
+- Global presets: `fxme::PresetManager` on `FX-Mechanics/Flyball/Presets`,
   with the factory presets embedded from `Source/Assets/*.xml`. Before any
   preset loads, every parameter is reset to its default
   (`onBeforeLoad`), so a factory preset lists only the parameters that
@@ -313,10 +313,10 @@ sensibly past eight. Raising the count is state-compatible.
 
 ## The editor
 
-Top to bottom: the FX-Mechanics top bar (logo, name, Dynette's icon, the
+Top to bottom: the FX-Mechanics top bar (logo, name, Flyball's icon, the
 preset bar with its browser, the "?" switch, the info button); the global
 bar; the display; the band panel (selector tabs, then Filter, Dynamics,
-Detection and the meter). The splash (`Source/Assets/splash.png`, generated
+Detection and the meter). The splash (`Source/Assets/splash.jpg`, generated
 art, with the fx-mechanics.com link) shows for 3 s once per instance, and
 until clicked from the top bar's logo or icon.
 
@@ -326,7 +326,7 @@ inherits it; its accent tints the drop-down menus and tooltips. Knobs are
 `fxme::AccentToggle` bound with button attachments, and the editor owns one
 `fxme::TextEntryFocusFixer`. All hover strings are in `Source/Tooltips.h`; the
 "?" switch is machine-wide (`AppSettings.h`, `~/.config/FX-Mechanics/
-Dynette.settings` on Linux).
+Flyball.settings` on Linux).
 
 ## Departures from the specification
 
