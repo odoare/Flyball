@@ -235,7 +235,7 @@ jobs:
           cp -r "$ART/VST3/Flyball.vst3"    pkg_root/Library/Audio/Plug-Ins/VST3/
           cp -r "$ART/AU/Flyball.component" pkg_root/Library/Audio/Plug-Ins/Components/
           cp -r "$ART/CLAP/Flyball.clap"    pkg_root/Library/Audio/Plug-Ins/CLAP/
-          pkgbuild --root pkg_root --identifier com.FXMechanics.Flyball \
+          pkgbuild --root pkg_root --identifier com.fx-mechanics.Flyball \
                    --version "$VERSION" --install-location / \
                    "Flyball-${VERSION}-macOS.pkg"
 

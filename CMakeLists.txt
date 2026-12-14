@@ -49,11 +49,11 @@ juce_add_plugin(Flyball
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES             Fx EQ Dynamics
     AU_MAIN_TYPE                kAudioUnitType_Effect
-    BUNDLE_ID                   "com.FXMechanics.Flyball"
+    BUNDLE_ID                   "com.fx-mechanics.Flyball"
 )
 
 # CLAP, beside AU/VST3/Standalone. The ID is permanent once released (hosts
-# store it in their sessions): the FX-Mechanics scheme, not the BUNDLE_ID.
+# store it in their sessions): com.fx-mechanics.<PRODUCT_NAME>, like the BUNDLE_ID.
 fxmetools_add_clap(Flyball
     ID       "com.fx-mechanics.Flyball"
     FEATURES audio-effect equalizer compressor stereo)

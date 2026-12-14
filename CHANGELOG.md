@@ -13,8 +13,8 @@ here (`.github/changelog-notes.sh`).
 ## [Unreleased]
 
 First release of Flyball, a dynamic equalizer by FX-Mechanics. VST3, AU, CLAP
-(id `com.fx-mechanics.Flyball`) and a standalone application, for Linux, Windows and macOS (universal, 10.13 and
-later).
+(id `com.fx-mechanics.Flyball`) and a standalone application, for Linux,
+Windows and macOS (universal, 10.13 and later).
 
 ### Added
 
