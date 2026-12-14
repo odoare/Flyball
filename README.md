@@ -2,6 +2,8 @@
 
 A multi-band dynamic equalizer, by FX-Mechanics. VST3, AU and standalone.
 
+![Flyball](doc/screen.png)
+
 Flyball has eight bands, each a bell, a shelf or a high- / low-pass, whose
 gain can be static, dynamic, or both. Every band has its own level detector,
 with all its options in view: peak or RMS, a continuous blend from
@@ -280,3 +282,5 @@ to cut a release; the tag's section becomes the GitHub release notes.
 (c) 2026 Olivier Doaré. The plugin sources carry `LGPL-3.0-or-later`; the
 FxmeTools module (JUCE side) is dual-licensed AGPL-3.0 / commercial, like
 JUCE itself (see FxmeTools' `LICENSE.md`).
+
+![Flyball splash screen](Source/Assets/splash.jpg)
