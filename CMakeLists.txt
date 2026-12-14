@@ -23,7 +23,8 @@ project(Flyball VERSION ${FLYBALL_VERSION_NUMBER} LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# JUCE and FxmeTools: sibling clones (../JUCE, ../FxmeTools) when present,
+# JUCE, FxmeTools, clap-juce-extensions: sibling clones (../JUCE, ../FxmeTools,
+# ../clap-juce-extensions) when present,
 # otherwise the commits pinned in cmake/Dependencies.cmake. FxmeTools.cmake
 # registers the JUCE module and adds FxmeCore, the JUCE-free half (the
 # Regalia-Mitra sections, the gain computer, the spectrum analyser), as a
@@ -50,6 +51,12 @@ juce_add_plugin(Flyball
     AU_MAIN_TYPE                kAudioUnitType_Effect
     BUNDLE_ID                   "com.FXMechanics.Flyball"
 )
+
+# CLAP, beside AU/VST3/Standalone. The ID is permanent once released (hosts
+# store it in their sessions): the FX-Mechanics scheme, not the BUNDLE_ID.
+fxmetools_add_clap(Flyball
+    ID       "com.fx-mechanics.Flyball"
+    FEATURES audio-effect equalizer compressor stereo)
 
 # Source files are discovered recursively so adding a new component does not
 # require editing this file. Re-run the CMake configure after adding files.

@@ -7,7 +7,7 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
-# JUCE and FxmeTools (with WDL) are fetched by CMake at the commits pinned in
+# JUCE, FxmeTools (with WDL) and clap-juce-extensions are fetched by CMake at the commits pinned in
 # cmake/Dependencies.cmake; -DFXME_USE_SIBLINGS=OFF makes sure of it.
 #
 # The version is the tag's: cmake/Version.cmake reads it with git describe
@@ -81,6 +81,7 @@ jobs:
           ART=Flyball/build/Flyball_artefacts/Release
           mkdir -p stage
           cp -r "$ART/VST3/Flyball.vst3" stage/
+          cp -r "$ART/CLAP/Flyball.clap" stage/
           cp -r "$ART/Standalone/Flyball" stage/Flyball-standalone
           cp Flyball/README.md stage/
           cd stage && zip -r "../Flyball-${VERSION}-linux-x86_64.zip" .
@@ -130,6 +131,7 @@ jobs:
           ART=Flyball/build/Flyball_artefacts/Release
           mkdir -p stage
           cp -r "$ART/VST3/Flyball.vst3" stage/
+          cp -r "$ART/CLAP/Flyball.clap" stage/
           cp -r "$ART/Standalone/Flyball.exe" stage/
           cp Flyball/README.md stage/
           cd stage && 7z a "../Flyball-${VERSION}-windows-x86_64.zip" .
@@ -192,6 +194,7 @@ jobs:
           for bundle in \
             "$ART/VST3/Flyball.vst3/Contents/MacOS/Flyball" \
             "$ART/AU/Flyball.component/Contents/MacOS/Flyball" \
+            "$ART/CLAP/Flyball.clap/Contents/MacOS/Flyball" \
             "$ART/Standalone/Flyball.app/Contents/MacOS/Flyball"
           do
             if [[ ! -f "$bundle" ]]; then
@@ -216,7 +219,7 @@ jobs:
         run: |
           set -euo pipefail
           ART=Flyball/build/Flyball_artefacts/Release
-          for b in "$ART/VST3/Flyball.vst3" "$ART/AU/Flyball.component" "$ART/Standalone/Flyball.app"; do
+          for b in "$ART/VST3/Flyball.vst3" "$ART/AU/Flyball.component" "$ART/CLAP/Flyball.clap" "$ART/Standalone/Flyball.app"; do
             codesign --force --deep --sign - --timestamp=none "$b"
             codesign --verify --verbose "$b"
           done
@@ -228,8 +231,10 @@ jobs:
           ART=Flyball/build/Flyball_artefacts/Release
           mkdir -p pkg_root/Library/Audio/Plug-Ins/VST3
           mkdir -p pkg_root/Library/Audio/Plug-Ins/Components
+          mkdir -p pkg_root/Library/Audio/Plug-Ins/CLAP
           cp -r "$ART/VST3/Flyball.vst3"    pkg_root/Library/Audio/Plug-Ins/VST3/
           cp -r "$ART/AU/Flyball.component" pkg_root/Library/Audio/Plug-Ins/Components/
+          cp -r "$ART/CLAP/Flyball.clap"    pkg_root/Library/Audio/Plug-Ins/CLAP/
           pkgbuild --root pkg_root --identifier com.FXMechanics.Flyball \
                    --version "$VERSION" --install-location / \
                    "Flyball-${VERSION}-macOS.pkg"
@@ -242,6 +247,7 @@ jobs:
           mkdir -p stage
           cp -r "$ART/VST3/Flyball.vst3"      stage/
           cp -r "$ART/AU/Flyball.component"   stage/
+          cp -r "$ART/CLAP/Flyball.clap"      stage/
           cp -r "$ART/Standalone/Flyball.app" stage/
           cp Flyball/README.md stage/
           cd stage && zip -ry "../Flyball-${VERSION}-macOS.zip" .

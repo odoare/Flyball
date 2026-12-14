@@ -1,6 +1,6 @@
 # Flyball
 
-A multi-band dynamic equalizer, by FX-Mechanics. VST3, AU and standalone.
+A multi-band dynamic equalizer, by FX-Mechanics. VST3, AU, CLAP and standalone.
 
 ![Flyball](doc/screen.png)
 
@@ -241,6 +241,7 @@ lines matching what you installed:
 ```sh
 xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Flyball.vst3
 xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/Components/Flyball.component
+xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/CLAP/Flyball.clap
 ```
 
 then rescan. If macOS refuses to open the `.pkg` installer, right-click it and
@@ -250,12 +251,14 @@ Silicon.
 ### Linux and Windows
 
 Copy `Flyball.vst3` to your VST3 folder (`~/.vst3` on Linux,
-`C:\Program Files\Common Files\VST3` on Windows) and rescan.
+`C:\Program Files\Common Files\VST3` on Windows) and rescan. For hosts that
+load CLAP, copy `Flyball.clap` to the CLAP folder instead (`~/.clap` on Linux,
+`C:\Program Files\Common Files\CLAP` on Windows).
 
 ## Building
 
-JUCE and FxmeTools are used from sibling clones (`../JUCE`, `../FxmeTools`)
-when they exist; otherwise CMake fetches the commits pinned in
+JUCE, FxmeTools and clap-juce-extensions are used from sibling clones
+(`../JUCE`, `../FxmeTools`, `../clap-juce-extensions`) when they exist; otherwise CMake fetches the commits pinned in
 `cmake/Dependencies.cmake` into `build/_deps`. The configure output says which
 one each dependency came from. Pass `-DFXME_USE_SIBLINGS=OFF` to build from
 the pins alone, as CI and releases do.
@@ -263,7 +266,10 @@ the pins alone, as CI and releases do.
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target Flyball_VST3 -j2
+cmake --build build --target Flyball_CLAP -j2
 ```
+
+The CLAP id is `com.fx-mechanics.Flyball`.
 
 The engine has offline tests that need no JUCE:
 `cmake -S . -B build -DFLYBALL_BUILD_TESTS=ON`, then build and run

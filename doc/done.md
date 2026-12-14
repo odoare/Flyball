@@ -4,6 +4,15 @@ Items from `doc/todo.md` that have been implemented, moved here with their
 original numbers so references between the two files stay valid. Newest first.
 Work that was never a todo item has no number.
 
+## CLAP format (2026-12-14)
+
+`Flyball_CLAP` through clap-juce-extensions (pinned at `7adee3a`, sibling
+`../clap-juce-extensions`), added by `fxmetools_add_clap()` with the id
+`com.fx-mechanics.Flyball` and the features `audio-effect equalizer
+compressor stereo`. The release workflow packages it on every platform,
+checks its universal slices and signs it on macOS, and installs it from the
+`.pkg`.
+
 ## Version from the tag, CHANGELOG.md (2026-12-13)
 
 The FX-Mechanics release convention: the version comes from the git tag
