@@ -12,7 +12,7 @@ here (`.github/changelog-notes.sh`).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-14
+## [0.1.0] - 2026-12-15
 
 First release of Flyball, a dynamic equalizer by FX-Mechanics. VST3, AU, CLAP
 (id `com.fx-mechanics.Flyball`) and a standalone application, for Linux,
