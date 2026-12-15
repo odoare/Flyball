@@ -104,7 +104,7 @@ FlyballAudioProcessorEditor::FlyballAudioProcessorEditor (FlyballAudioProcessor&
     addChildComponent (splash);
     splash.setBounds (getLocalBounds());
     if (processor.takeFirstSplash())
-        splash.show (3000);
+        splash.show (1000);
 }
 
 FlyballAudioProcessorEditor::~FlyballAudioProcessorEditor()

@@ -22,8 +22,10 @@ adding a parameter does not require re-saving them.
    latency matches (lookahead, oversampling), bypass and mix are aligned, A/B,
    presets, session save / restore, mono and stereo layouts, a sidechain.
    Only the core and engine tests and a syntax-only compile have run so far.
-2. **AU and Logic** (high, before a release). Run the `au-logic-audit` skill
-   and `auval -v aufx FLYB FXME`; check the sidechain bus appears in Logic.
+2. **AU and Logic** (high, before a release). The `au-logic-audit` was run
+   on 2026-12-14 (nothing blocking; the render path now tolerates a render
+   before `prepareToPlay`). Still to do on a Mac: `auval -v aufx FLYB FXME`
+   and the Logic checks, following `doc/readme_au_tester.md`.
 3. **Tune the factory presets by ear** (medium). `Source/Assets/*.xml`. They
    are starting points written from the parameter values, not from listening.
 

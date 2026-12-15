@@ -348,7 +348,7 @@ Top to bottom: the FX-Mechanics top bar (logo, name, Flyball's icon, the
 preset bar with its browser, the "?" switch, the info button); the global
 bar; the display; the band panel (selector tabs, then Filter, Dynamics,
 Detection and the meter). The splash (`Source/Assets/splash.jpg`, generated
-art, with the fx-mechanics.com link) shows for 3 s once per instance, and
+art, with the fx-mechanics.com link) shows for 1 s once per instance, and
 until clicked from the top bar's logo or icon.
 
 `FxmeLookAndFeel` is set once on the editor, so every control and combo box
