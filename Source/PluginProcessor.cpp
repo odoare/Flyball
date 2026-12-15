@@ -399,6 +399,10 @@ void FlyballAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     const int numCh = juce::jmin (mainChannels.load(), buffer.getNumChannels());
     if (numCh <= 0 || total <= 0)
         return;
+    // A host (auval among them) may render before prepareToPlay: nothing is
+    // allocated yet, so the block passes through untouched.
+    if (dryLine.getNumSamples() == 0)
+        return;
 
     // The sidechain bus, when connected.
     const float* sc[2] = { nullptr, nullptr };
@@ -431,14 +435,13 @@ void FlyballAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
         const int n = juce::jmin (preparedBlock, total - start);
         const float* scChunk[2] = { sc[0] != nullptr ? sc[0] + start : nullptr,
                                     sc[1] != nullptr ? sc[1] + start : nullptr };
-        processChunk (buffer, start, n, scChunk, scChannels);
+        processChunk (buffer, numCh, start, n, scChunk, scChannels);
     }
 }
 
-void FlyballAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int start, int n,
+void FlyballAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int numCh, int start, int n,
                                           const float* const* sidechain, int scChannels)
 {
-    const int numCh = mainChannels.load();
     float* ch[2] = { buffer.getWritePointer (0, start),
                      numCh > 1 ? buffer.getWritePointer (1, start) : nullptr };
     const float meterCoef = 1.0f - std::exp (-(float) n / (0.1f * (float) baseRate));

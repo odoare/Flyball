@@ -205,7 +205,7 @@ private:
     void updateConfiguration() noexcept;
 
     /** Processes one chunk (at most the prepared block size). */
-    void processChunk (juce::AudioBuffer<float>& buffer, int start, int numSamples,
+    void processChunk (juce::AudioBuffer<float>& buffer, int numCh, int start, int numSamples,
                        const float* const* sidechain, int scChannels);
 
     /** Message thread: reports a latency the audio thread asked for. */
