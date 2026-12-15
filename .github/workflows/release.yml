@@ -83,7 +83,7 @@ jobs:
           cp -r "$ART/VST3/Flyball.vst3" stage/
           cp -r "$ART/CLAP/Flyball.clap" stage/
           cp -r "$ART/Standalone/Flyball" stage/Flyball-standalone
-          cp Flyball/README.md stage/
+          cp Flyball/README.md Flyball/LICENSE* stage/
           cd stage && zip -r "../Flyball-${VERSION}-linux-x86_64.zip" .
 
       - uses: actions/upload-artifact@v4
@@ -133,7 +133,7 @@ jobs:
           cp -r "$ART/VST3/Flyball.vst3" stage/
           cp -r "$ART/CLAP/Flyball.clap" stage/
           cp -r "$ART/Standalone/Flyball.exe" stage/
-          cp Flyball/README.md stage/
+          cp Flyball/README.md Flyball/LICENSE* stage/
           cd stage && 7z a "../Flyball-${VERSION}-windows-x86_64.zip" .
 
       - uses: actions/upload-artifact@v4
@@ -249,7 +249,7 @@ jobs:
           cp -r "$ART/AU/Flyball.component"   stage/
           cp -r "$ART/CLAP/Flyball.clap"      stage/
           cp -r "$ART/Standalone/Flyball.app" stage/
-          cp Flyball/README.md stage/
+          cp Flyball/README.md Flyball/LICENSE* stage/
           cd stage && zip -ry "../Flyball-${VERSION}-macOS.zip" .
 
       - uses: actions/upload-artifact@v4

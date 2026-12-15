@@ -285,8 +285,8 @@ to cut a release; the tag's section becomes the GitHub release notes.
 
 ## Licence
 
-(c) 2026 Olivier Doaré. The plugin sources carry `LGPL-3.0-or-later`; the
-FxmeTools module (JUCE side) is dual-licensed AGPL-3.0 / commercial, like
-JUCE itself (see FxmeTools' `LICENSE.md`).
+(c) 2026 Olivier Doaré. The plugin is under the AGPL 3.0 or later, or
+commercial terms from the author; its JUCE-free engine (`Source/dsp`) and the
+tests are under the LGPL 3.0 or later. See [LICENSE.md](LICENSE.md).
 
 ![Flyball splash screen](Source/Assets/splash.jpg)

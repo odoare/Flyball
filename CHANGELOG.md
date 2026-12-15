@@ -50,3 +50,5 @@ Windows and macOS (universal, 10.13 and later).
   meters and live curve included.
 - Hover help on every control, switched by the "?" button, and a manual in
   the README.
+- **Licence**: AGPL 3.0 or later, or commercial terms; the JUCE-free engine is
+  under the LGPL 3.0 or later. `LICENSE.md` has the details.
