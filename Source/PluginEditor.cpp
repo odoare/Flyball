@@ -56,7 +56,7 @@ namespace
 
 //==============================================================================
 FlyballAudioProcessorEditor::FlyballAudioProcessorEditor (FlyballAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p)
+    : fxme::ScalableEditor (p, appProperties()), processor (p)
 {
     laf.setAccentColour (theme::accent);
     setLookAndFeel (&laf);
@@ -78,7 +78,11 @@ FlyballAudioProcessorEditor::FlyballAudioProcessorEditor (FlyballAudioProcessor&
     infoButton.setColours ({ theme::accent, theme::text, theme::panel, theme::panelLine });
     infoButton.setInfo (theme::displayName, helpBody);
 
-    topBar.setRightControls ({ { &presetBar, 236 }, { &tooltipsButton, 22 }, { &infoButton, 22 } });
+    gearButton.setAccent (theme::accent);
+    gearButton.setTooltip (tips::bar::gear);
+
+    topBar.setRightControls ({ { &presetBar, 236 }, { &tooltipsButton, 22 }, { &gearButton, 24 },
+                               { &infoButton, 22 } });
 
     addAndMakeVisible (globalBar);
     addAndMakeVisible (display);

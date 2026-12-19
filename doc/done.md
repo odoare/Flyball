@@ -4,6 +4,15 @@ Items from `doc/todo.md` that have been implemented, moved here with their
 original numbers so references between the two files stay valid. Newest first.
 Work that was never a todo item has no number.
 
+## GUI size (2026-12-18; not built or tried yet)
+
+A gear in the top bar (`fxme::GuiScaleGearButton`, between the "?" and the
+info button) opens a small settings callout with the GUI size, 50 to 200 %:
+the whole window and everything in it, saved machine-wide in Flyball.settings
+(`guiScale`) and applied at once to every open window. The editor derives from
+`fxme::ScalableEditor` (FxmeTools, `components/ScalableEditor.h`); the layout
+code is unchanged.
+
 ## CLAP format (2026-12-14)
 
 `Flyball_CLAP` through clap-juce-extensions (pinned at `7adee3a`, sibling

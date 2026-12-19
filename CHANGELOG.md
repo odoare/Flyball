@@ -12,6 +12,17 @@ here (`.github/changelog-notes.sh`).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Added
+
+- **GUI size.** A gear in the top bar opens the settings: the size of the
+  window and everything in it, 50 to 200 % in steps of 10. Saved for every
+  instance; open windows follow at once.
+- **Makefile** (Linux). `make` builds the plugins in Release; `make install`
+  also copies them in: VST3 to `~/.vst3`, CLAP to `~/.clap`, the standalone
+  app to `~/bin`. `make uninstall` removes them.
+
 ## [0.1.0] - 2026-12-15
 
 First release of Flyball, a dynamic equalizer by FX-Mechanics. VST3, AU, CLAP

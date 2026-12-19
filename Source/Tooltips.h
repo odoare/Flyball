@@ -25,6 +25,8 @@ namespace flyball::tips
 namespace bar
 {
     inline constexpr auto tooltips = "Hover help on the controls: on or off.";
+    inline constexpr auto gear     = "Settings: the size of the window and everything in it, "
+                                     "from 50 to 200 % (for every instance).";
 }
 
 //==============================================================================

@@ -257,6 +257,11 @@ load CLAP, copy `Flyball.clap` to the CLAP folder instead (`~/.clap` on Linux,
 
 ## Building
 
+On Linux, `make` builds the plugins (Release, in `build/`) and `make install`
+copies them in: VST3 to `~/.vst3`, CLAP to `~/.clap`, the standalone app to `~/bin`. `make uninstall`
+removes them. The rest of this section is the plain CMake build that the
+Makefile wraps.
+
 JUCE, FxmeTools and clap-juce-extensions are used from sibling clones
 (`../JUCE`, `../FxmeTools`, `../clap-juce-extensions`) when they exist; otherwise CMake fetches the commits pinned in
 `cmake/Dependencies.cmake` into `build/_deps`. The configure output says which

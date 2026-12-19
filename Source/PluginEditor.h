@@ -27,7 +27,7 @@
 #include "FlyballVersion.h"   // generated: FLYBALL_VERSION_DISPLAY
 
 //==============================================================================
-class FlyballAudioProcessorEditor : public juce::AudioProcessorEditor
+class FlyballAudioProcessorEditor : public fxme::ScalableEditor   // the GUI size, behind the gear
 {
 public:
     explicit FlyballAudioProcessorEditor (FlyballAudioProcessor&);
@@ -53,6 +53,7 @@ private:
                           FLYBALL_VERSION_DISPLAY, logoImage() };
     fxme::PresetBarComponent presetBar { processor.getPresetManager() };
     fxme::AccentToggle tooltipsButton;
+    fxme::GuiScaleGearButton gearButton { flyball::appProperties() };   // the GUI size
     fxme::InfoButton infoButton;
 
     GlobalBar globalBar { processor };
